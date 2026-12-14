@@ -1,0 +1,27 @@
+Connected to QuoteGuard over MCP. Tools: check_swap, token_report
+
+1. Agent intent: rebalance: move 1 SOL into USDC
+   QuoteGuard: ALLOW
+     - You'd receive $57.04 of USDC for $57.00 of SOL at CoinGecko prices: within 1.00% of market value (gap -0.069%).
+   Agent action: execute the swap
+
+2. Agent intent: momentum: buy BONK with 5,000 SOL in one order
+   QuoteGuard: BLOCK
+     - You'd receive $165,814.68 of Bonk for $285,000.00 of SOL at CoinGecko prices: 41.82% less than market value.
+     - This trade moves the pool price 42.11%.
+   Agent action: refuse; tell the human why
+
+3. Agent intent: park 25 USDC in PYUSD
+   QuoteGuard: WARN
+     - PYUSD has a permanent delegate that can move or burn tokens from any wallet.
+     - You'd receive $24.99 of PYUSD for $24.99 of USDC at CoinGecko prices: within 1.00% of market value (gap 0.001%).
+   Agent action: pause and ask the human, with QuoteGuard's reasons
+
+4. Agent intent: small BONK buy, but with a loose 10% slippage setting
+   QuoteGuard: WARN
+     - With 1000 bps slippage you could receive as little as 13,824,270 Bonk, 9.78% below market value.
+     - Slippage tolerance of 1000 bps is above the 300 bps limit.
+     - You'd receive $28.57 of Bonk for $28.50 of SOL at CoinGecko prices: within 1.00% of market value (gap -0.25%).
+   Agent action: pause and ask the human, with QuoteGuard's reasons
+
+Price data provided by CoinGecko (https://www.coingecko.com). Routes by Jupiter. On-chain data from Solana.

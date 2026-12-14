@@ -1,0 +1,7 @@
+$ quoteguard check SOL BONK 5000
+BLOCK: 5,000 SOL -> 89,190,995,000 Bonk. You'd receive $165,895.25 of Bonk for $285,100.00 of SOL at CoinGecko prices: 41.81% less than market value.
+  BLOCK  You'd receive $165,895.25 of Bonk for $285,100.00 of SOL at CoinGecko prices: 41.81% less than market value.
+  BLOCK  This trade moves the pool price 42.10%.
+  info   "BONK" matches 4 tokens; using DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263, the verified one with the most liquidity. Pass the mint to be exact.
+  route: BisonFi -> Meteora DLMM -> Bonkswap -> Scorch; price impact 42.096%; value gap 41.812%
+  Price data provided by CoinGecko (https://www.coingecko.com). Routes by Jupiter. On-chain data from Solana.

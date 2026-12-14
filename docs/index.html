@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>QuoteGuard: check a Solana swap before an AI agent signs it</title>
+  <meta name="description" content="QuoteGuard compares a Jupiter quote with CoinGecko's market price and reads the token's mint on Solana, then returns allow, warn or block with evidence.">
+  <style>
+    body { margin: 0 auto; max-width: 960px; padding: 32px 20px 48px; background: #0d1117; color: #e6edf3;
+           font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    h1 { font-size: 36px; margin: 0 0 4px; }
+    .lede { color: #c9d1d9; margin: 0 0 24px; }
+    video { width: 100%; border: 1px solid #30363d; border-radius: 10px; background: #010409; }
+    a { color: #79c0ff; }
+    code { font-family: Consolas, ui-monospace, monospace; background: #161b22; padding: 1px 6px; border-radius: 5px; }
+    pre { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+    .muted { color: #8b949e; font-size: 14px; }
+    ul { padding-left: 22px; }
+  </style>
+</head>
+<body>
+  <h1>QuoteGuard</h1>
+  <p class="lede">The check an AI agent runs before it signs a Solana swap. It compares the Jupiter quote with CoinGecko's
+    market price and reads the output token's mint on Solana, then answers <b>allow</b>, <b>warn</b> or <b>block</b>,
+    with the evidence for every reason.</p>
+
+  <video controls preload="metadata" poster="img/agent-demo.png">
+    <source src="demo.mp4" type="video/mp4">
+    Your browser can't play this video. <a href="demo.mp4">Download it</a>.
+  </video>
+  <p class="muted">Demo, 2 minutes 49 seconds. Live data from Jupiter, CoinGecko and Solana mainnet, recorded 14 Dec 2026. Nothing is signed.</p>
+
+  <h2>Try it</h2>
+  <pre>git clone https://github.com/faizydroid/quoteguard.git
+cd quoteguard &amp;&amp; npm install
+node bin/quoteguard.js check SOL USDC 1
+node examples/agent-demo.js</pre>
+  <p>As an MCP server for any agent: <code>{"mcpServers": {"quoteguard": {"command": "node", "args": ["/path/to/quoteguard/bin/quoteguard.js", "mcp"]}}}</code></p>
+
+  <h2>What it checks</h2>
+  <ul>
+    <li><b>Value gap:</b> both sides of the quote valued at CoinGecko USD prices, including the worst case after slippage.</li>
+    <li><b>Price impact and slippage</b> from the Jupiter route.</li>
+    <li><b>The token you receive</b>, read from its mint on Solana: freeze and mint authority, and the Token-2022 permanent delegate, transfer fee, transfer hook, non-transferable and frozen-by-default settings.</li>
+    <li><b>Listing:</b> Jupiter verification and liquidity, and CoinGecko coverage. A missing or stale reference price becomes a named warning.</li>
+  </ul>
+  <p>Source, tests and full documentation: <a href="https://github.com/faizydroid/quoteguard">github.com/faizydroid/quoteguard</a></p>
+  <p class="muted">Price data provided by <a href="https://www.coingecko.com">CoinGecko</a>. Routes by <a href="https://jup.ag">Jupiter</a>.
+    Not affiliated with or endorsed by CoinGecko or Jupiter.</p>
+</body>
+</html>

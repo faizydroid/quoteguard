@@ -1,0 +1,7 @@
+$ quoteguard check SOL USDC 1
+ALLOW: 1 SOL -> 57.085446 USDC. You'd receive $57.07 of USDC for $57.02 of SOL at CoinGecko prices: within 1.00% of market value (gap -0.088%).
+  info   You'd receive $57.07 of USDC for $57.02 of SOL at CoinGecko prices: within 1.00% of market value (gap -0.088%).
+  info   USDC's freeze authority can freeze any holder's tokens. Common for regulated stablecoins.
+  info   USDC's supply can still be increased by its mint authority.
+  route: PancakeSwap; price impact 0.014%; value gap -0.088%
+  Price data provided by CoinGecko (https://www.coingecko.com). Routes by Jupiter. On-chain data from Solana.

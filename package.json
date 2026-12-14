@@ -1,0 +1,34 @@
+{
+    "name":  "quoteguard",
+    "version":  "0.1.0",
+    "description":  "Check a Solana swap against CoinGecko\u0027s market price and the token\u0027s on-chain settings before an AI agent signs it.",
+    "main":  "src/check.js",
+    "directories":  {
+                        "test":  "test"
+                    },
+    "scripts":  {
+                    "test":  "node --test test/*.test.js",
+                    "mcp":  "node bin/quoteguard.js mcp"
+                },
+    "keywords":  [
+                     "solana",
+                     "coingecko",
+                     "jupiter",
+                     "mcp",
+                     "ai-agents",
+                     "trading",
+                     "safety"
+                 ],
+    "author":  "",
+    "license":  "MIT",
+    "dependencies":  {
+                         "@modelcontextprotocol/sdk":  "1.32.2"
+                     },
+    "type":  "module",
+    "bin":  {
+                "quoteguard":  "bin/quoteguard.js"
+            },
+    "engines":  {
+                    "node":  "\u003e=20"
+                }
+}
