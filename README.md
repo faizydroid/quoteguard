@@ -131,10 +131,11 @@ CoinGecko is the independent reference that the quote is checked against:
 
 ## Screenshots
 
-| | |
-|---|---|
-| ![Allow](docs/img/allow.png) | ![Block](docs/img/block.png) |
-| ![Token-2022 check](docs/img/token.png) | ![Slippage](docs/img/slippage.png) |
+![Block: a big order on a thin pool](docs/img/block.png)
+
+![Token-2022 check on PYUSD](docs/img/token.png)
+
+![Loose slippage](docs/img/slippage.png)
 
 ## Design notes
 
