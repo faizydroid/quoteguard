@@ -1,6 +1,6 @@
 # Demo video build
 
-`docs/demo.mp4` (1920x1080, 30 fps, narrated, 2:54) is generated from the files in this folder.
+`docs/demo.mp4` (1920x1080, 30 fps, narrated, 2:56) is generated from the files in this folder.
 
 | File | What it does |
 |---|---|
@@ -9,7 +9,7 @@
 | `scenes.html` | The motion graphics. `render(t)` draws the frame at `t` seconds from `timeline.js`, so the picture follows the voice. Open it with `?t=12.5` to see one frame. |
 | `render.mjs` | Opens `scenes.html` in headless Edge or Chrome over the DevTools protocol, captures every frame and pipes it to ffmpeg. It uses no npm packages and a throwaway browser profile. |
 
-Everything shown on screen comes from the recorded runs in [`docs/capture`](../capture) (live Jupiter, CoinGecko and Solana mainnet data, 14 Dec 2026), plus one CoinGecko `simple/token_price` response for BONK recorded on 15 Dec 2026. Nothing is signed.
+Everything shown on screen comes from the recorded runs in [`docs/capture`](../capture) (live Jupiter, CoinGecko and Solana mainnet data, 15 Dec 2026), plus one CoinGecko `simple/token_price` response for BONK recorded on 15 Dec 2026. Nothing is signed.
 
 ## Rebuild
 

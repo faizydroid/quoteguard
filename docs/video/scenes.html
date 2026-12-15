@@ -39,7 +39,7 @@ body { font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; 
 .blbl { font-size:34px; color:var(--dim); font-weight:600; }
 .btrack { position:relative; height:72px; border-radius:16px; background:#0f1722; border:1px solid var(--line); overflow:hidden; }
 .bfill { position:absolute; left:0; top:0; bottom:0; width:0; border-radius:16px; }
-.bgap { position:absolute; top:0; bottom:0; left:58.19%; right:0; opacity:0;
+.bgap { position:absolute; top:0; bottom:0; left:61.68%; right:0; opacity:0;
   background:repeating-linear-gradient(135deg, rgba(255,90,82,.42) 0 14px, rgba(255,90,82,.10) 14px 28px); }
 .bval { font-size:42px; font-weight:700; text-align:right; }
 .stamp { font-size:118px; font-weight:900; letter-spacing:8px; color:var(--red); border:10px solid var(--red); border-radius:24px; padding:4px 34px 8px;
@@ -107,8 +107,11 @@ body { font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; 
 .dp-act .ic { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:900; color:#071018; flex:none; }
 
 /* coingecko */
-#cg-req, #cg-res { padding:22px 28px; font-size:22px; line-height:1.5; color:#c6d2e0; white-space:pre; }
-.vrow { display:flex; justify-content:space-between; align-items:baseline; font-size:30px; padding:14px 0; border-bottom:1px solid var(--line); }
+.cgc { padding:18px 26px; font-size:21px; line-height:1.5; color:#c6d2e0; white-space:pre; }
+.gauge2 { position:relative; height:22px; border-radius:11px; background:#0f1722; border:1px solid var(--line); overflow:hidden; }
+.gauge2 .fill { position:absolute; left:0; top:0; bottom:0; width:0; background:linear-gradient(90deg, #b23a33, var(--red)); }
+.gauge2 .lim { position:absolute; top:0; bottom:0; width:3px; background:#fff; opacity:.85; }
+.vrow { display:flex; justify-content:space-between; align-items:baseline; font-size:30px; padding:11px 0; border-bottom:1px solid var(--line); }
 .vrow .m { font-size:28px; color:#c6d2e0; } .vrow .r { font-weight:750; }
 .gauge { position:relative; height:22px; border-radius:11px; background:linear-gradient(90deg, rgba(63,185,80,.55), rgba(63,185,80,.25) 70%, rgba(227,168,58,.45)); border:1px solid var(--line); }
 .gauge .mk { position:absolute; top:-10px; width:6px; height:42px; border-radius:3px; background:#fff; box-shadow:0 0 18px rgba(255,255,255,.7); left:0; }
@@ -141,7 +144,7 @@ body { font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; 
 
 <!-- 1 · hook -->
 <section class="scene" id="hook">
-  <div class="abs kicker" id="hk-k" style="left:240px;top:150px">An AI agent's next order · live Jupiter quote, 14 Dec 2026</div>
+  <div class="abs kicker" id="hk-k" style="left:240px;top:150px">An AI agent's next order · live Jupiter quote, 15 Dec 2026</div>
   <div class="abs" id="hk-order" style="left:232px;top:196px;font-size:132px;font-weight:800;letter-spacing:-3px;white-space:nowrap">
     <span id="hk-o1" style="display:inline-block">5,000 SOL</span><span id="hk-o2" style="display:inline-block;color:var(--dim2);margin:0 36px">→</span><span id="hk-o3" style="display:inline-block;color:var(--orange)">BONK</span>
   </div>
@@ -150,9 +153,9 @@ body { font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; 
     <div class="brow" id="hk-r2"><div class="blbl">You get back</div><div class="btrack"><div class="bfill" id="hk-f2" style="background:linear-gradient(90deg,#b8692a,#f0883e)"></div><div class="bgap" id="hk-gap"></div></div><div class="bval mono" id="hk-v2">$0.00</div></div>
   </div>
   <div class="abs" id="hk-note" style="left:568px;top:690px;font-size:26px;color:var(--dim)">both sides valued at CoinGecko market prices</div>
-  <div class="abs lossbadge" id="hk-loss" style="left:1106px;top:593px;font-size:38px;padding:2px 18px;background:rgba(20,6,8,.88)">−41.81%</div>
+  <div class="abs lossbadge" id="hk-loss" style="left:1121px;top:593px;font-size:38px;padding:2px 18px;background:rgba(20,6,8,.88)">−38.32%</div>
   <div class="abs stamp" id="hk-stamp" style="left:960px;top:604px">BLOCK</div>
-  <div class="abs mono" id="hk-why" style="left:240px;top:800px;font-size:25px;color:#c9b4b2;opacity:0">BLOCK  This trade moves the pool price 42.10%. &nbsp;·&nbsp; route: BisonFi → Meteora DLMM → Bonkswap → Scorch</div>
+  <div class="abs mono" id="hk-why" style="left:240px;top:780px;font-size:24px;line-height:1.6;color:#c9b4b2;opacity:0">BLOCK  This trade moves the pool price 38.38%. · route: BisonFi → Meteora DLMM → Bonkswap → Scorch<br>BLOCK  The order is 22.26% of all the liquidity in the BONK pools CoinGecko tracks ($1,252,074).</div>
 </section>
 
 <!-- 2 · title -->
@@ -177,8 +180,8 @@ body { font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; 
     <svg viewBox="0 0 64 64" fill="none" stroke="#ff5a52" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 L22 30 L32 22 L56 48"/><path d="M42 48 H56 V34"/></svg>
     <div class="pstat c-block" id="pb-s1">−0%</div><div class="ptxt">A big order on a thin pool, filled in one go</div></div>
   <div class="abs card pcard" id="pb-c2" style="left:710px;top:340px">
-    <svg viewBox="0 0 64 64" fill="none" stroke="#e3a83a" stroke-width="5" stroke-linecap="round"><path d="M6 32 H58"/><circle id="pb-knob" cx="14" cy="32" r="9" fill="#0d141d"/></svg>
-    <div class="pstat c-warn" id="pb-s2">0.5% slippage</div><div class="ptxt">A loose setting quietly accepts a much worse price</div></div>
+    <svg viewBox="0 0 64 64" fill="none" stroke="#e3a83a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="22" r="8"/><circle cx="44" cy="24" r="6"/><path d="M8 52 c2-10 8-15 14-15 s12 5 14 15"/><path d="M38 50 c1-7 4-11 8-11 s7 4 8 11"/></svg>
+    <div class="pstat c-warn" id="pb-s2">0%</div><div class="ptxt">of a new meme coin held by its 10 largest wallets</div></div>
   <div class="abs card pcard" id="pb-c3" style="left:1270px;top:340px">
     <svg viewBox="0 0 64 64" fill="none" stroke="#a371f7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="28" width="40" height="28" rx="6"/><path d="M20 28 V20 a12 12 0 0 1 24 0 V28"/></svg>
     <div class="pstat" id="pb-s3" style="font-size:46px;color:var(--violet);white-space:normal;line-height:1.15;min-height:106px"><span>freeze</span> · <span>mint</span> · <span>tax</span> · <span>take</span></div><div class="ptxt">Issuer powers over the token</div></div>
@@ -208,17 +211,17 @@ body { font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; 
     <svg viewBox="0 0 100 100" style="width:92px;height:92px"><path d="M50 5 L89 19 V47 C89 72 72 88 50 96 C28 88 11 72 11 47 V19 Z" fill="url(#g1)"/><path d="M31 50 L45 64 L70 36" fill="none" stroke="#06101a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <b>QuoteGuard</b></div>
   <div class="abs card node src" id="hw-s1" style="left:1420px;top:200px;width:410px;height:165px;--c:#2fd3b5"><b>Jupiter</b><span>route · output · minimum after slippage · price impact</span></div>
-  <div class="abs card node src" id="hw-s2" style="left:1420px;top:432px;width:410px;height:165px;--c:#8dc63f"><b>CoinGecko</b><span>USD price of both sides, with last_updated_at</span></div>
+  <div class="abs card node src" id="hw-s2" style="left:1420px;top:432px;width:410px;height:165px;--c:#8dc63f"><b>CoinGecko</b><span>coin and DEX prices · pool liquidity · holders</span></div>
   <div class="abs card node src" id="hw-s3" style="left:1420px;top:664px;width:410px;height:165px;--c:#a371f7"><b>Solana</b><span>mint account · authorities · Token-2022 extensions</span></div>
   <div class="abs" id="hw-verd" style="left:640px;top:664px;width:640px;text-align:center">
     <span class="badge allow" id="hw-v1">ALLOW</span>&nbsp;&nbsp;<span class="badge warn" id="hw-v2">WARN</span>&nbsp;&nbsp;<span class="badge block" id="hw-v3">BLOCK</span></div>
   <div class="abs card mono" id="hw-reason" style="left:545px;top:742px;width:830px">{ <span class="k">severity</span>: <span class="s">"block"</span>, <span class="k">code</span>: <span class="s">"price_impact"</span>,
-  <span class="k">message</span>: <span class="s">"This trade moves the pool price 42.10%."</span>,
+  <span class="k">message</span>: <span class="s">"This trade moves the pool price 38.38%."</span>,
   <span class="k">evidence</span>: { <span class="k">source</span>: <span class="s">"Jupiter quote"</span>, <span class="k">field</span>: <span class="s">"priceImpactPct"</span>,
-              <span class="k">value</span>: <span class="s">"0.42096…"</span> } }</div>
+              <span class="k">value</span>: <span class="s">"0.3838…"</span> } }</div>
   <div class="abs" id="hw-pol" style="left:120px;top:640px;width:420px">
     <div class="lbl">Default policy · tunable</div>
-    <span class="chip" style="font-size:20px;padding:6px 14px;margin-bottom:8px">value gap: warn 1% · block 3%</span><span class="chip" style="font-size:20px;padding:6px 14px;margin-bottom:8px">price impact: warn 1% · block 5%</span><span class="chip" style="font-size:20px;padding:6px 14px;margin-bottom:8px">slippage ≤ 300 bps</span><span class="chip" style="font-size:20px;padding:6px 14px;margin-bottom:8px">price age ≤ 15 min</span>
+    <span class="chip" style="font-size:20px;padding:6px 14px;margin-bottom:8px">value gap: warn 1% · block 3%</span><span class="chip" style="font-size:20px;padding:6px 14px;margin-bottom:8px">price impact: warn 1% · block 5%</span><span class="chip" style="font-size:20px;padding:6px 14px;margin-bottom:8px">slippage ≤ 300 bps</span><span class="chip" style="font-size:20px;padding:6px 14px;margin-bottom:8px">price age ≤ 15 min</span><span class="chip" style="font-size:20px;padding:6px 14px;margin-bottom:8px">order ≤ 2% of DEX liquidity</span>
   </div>
 </section>
 
@@ -229,7 +232,7 @@ body { font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; 
   <div class="abs rule" id="di-r1" style="left:150px;top:410px"><span class="badge allow">ALLOW</span><span class="arr">→</span><span>execute the swap</span></div>
   <div class="abs rule" id="di-r2" style="left:150px;top:530px"><span class="badge warn">WARN</span><span class="arr">→</span><span>pause and ask its human</span></div>
   <div class="abs rule" id="di-r3" style="left:150px;top:650px"><span class="badge block">BLOCK</span><span class="arr">→</span><span>refuse, and say why</span></div>
-  <div class="abs" id="di-chips" style="left:150px;top:800px"><span class="chip">connected over MCP: check_swap · token_report</span><span class="chip">live Jupiter, CoinGecko and Solana mainnet data</span><span class="chip">recorded 14 Dec 2026</span><span class="chip">nothing is signed</span></div>
+  <div class="abs" id="di-chips" style="left:150px;top:800px"><span class="chip">connected over MCP: check_swap · token_report</span><span class="chip">live Jupiter, CoinGecko and Solana mainnet data</span><span class="chip">recorded 15 Dec 2026</span><span class="chip">nothing is signed</span></div>
 </section>
 
 <!-- 6 · demo -->
@@ -241,32 +244,37 @@ body { font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; 
 <!-- 7 · coingecko -->
 <section class="scene" id="coingecko">
   <div class="abs kicker" id="cg-k" style="left:120px;top:96px;color:var(--cg)">How CoinGecko data is used</div>
-  <div class="abs h2" id="cg-h" style="left:120px;top:134px">The independent reference price</div>
-  <div class="abs lbl" id="cg-l1" style="left:120px;top:236px">The request QuoteGuard makes, by mint</div>
-  <div class="abs card mono" id="cg-req" style="left:120px;top:272px;width:930px"><span class="k">GET</span> /api/v3/simple/token_price/solana
-  ?contract_addresses=<span class="s">DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263</span>
-  &amp;vs_currencies=usd&amp;include_market_cap=true
-  &amp;include_24hr_vol=true&amp;include_last_updated_at=true</div>
-  <div class="abs lbl" id="cg-l2" style="left:120px;top:486px">Live response for BONK · 15 Dec 2026</div>
-  <div class="abs card mono" id="cg-res" style="left:120px;top:522px;width:930px">{ <span class="s">"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"</span>: {
-    <span class="k">"usd"</span>: <span class="n">1.81e-06</span>,
-    <span class="k">"usd_market_cap"</span>: <span class="n">159370982.78574786</span>,
-    <span class="k">"usd_24h_vol"</span>: <span class="n">16340797.99520936</span>,
-    <span class="k">"last_updated_at"</span>: <span class="n" id="cg-ts">1797338949</span> } }</div>
-  <div class="abs" id="cg-val" style="left:1110px;top:236px;width:710px">
+  <div class="abs h2" id="cg-h" style="left:120px;top:134px">The independent reference</div>
+  <div class="abs lbl" id="cg-l1" style="left:120px;top:234px">1 · Coin price · /simple/token_price/solana · BONK</div>
+  <div class="abs card mono cgc" id="cg-res" style="left:120px;top:270px;width:930px">{ <span class="s">"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"</span>: {
+    <span class="k">"usd"</span>: <span class="n">1.81e-06</span>, <span class="k">"usd_market_cap"</span>: <span class="n">159370982.78574786</span>,
+    <span class="k">"usd_24h_vol"</span>: <span class="n">16340797.99520936</span>, <span class="k">"last_updated_at"</span>: <span class="n" id="cg-ts">1797338949</span> } }</div>
+  <div class="abs lbl" id="cg-l2" style="left:120px;top:448px">2 · DEX price + liquidity · /onchain/simple/…/token_price · BONK</div>
+  <div class="abs card mono cgc" id="cg-dex" style="left:120px;top:484px;width:930px"><span class="k">"token_prices"</span>:         { <span class="s">"DezXAZ8z…pPB263"</span>: <span class="n">"0.00000179343810…"</span> },
+<span class="k">"total_reserve_in_usd"</span>: { <span class="s">"DezXAZ8z…pPB263"</span>: <span class="n" id="cg-res-r">"1251857.127…"</span> }</div>
+  <div class="abs lbl" id="cg-l3" style="left:120px;top:628px">3 · Token info · /onchain/…/tokens/{mint}/info · WAGMI</div>
+  <div class="abs card mono cgc" id="cg-info" style="left:120px;top:664px;width:930px"><span class="k">"holders"</span>: { <span class="k">"count"</span>: <span class="n">342</span>,
+             <span class="k">"distribution_percentage"</span>: { <span class="k">"top_10"</span>: <span class="n" id="cg-top10">"61.786"</span> } },
+<span class="k">"is_honeypot"</span>: <span class="s">"unknown"</span>, <span class="k">"developer_holding_percentage"</span>: <span class="n">"0.42"</span></div>
+  <div class="abs" id="cg-val" style="left:1110px;top:234px;width:710px">
     <div class="lbl">Both sides at market value · the BLOCK run</div>
-    <div class="vrow" id="cg-v1"><span class="m">5,000 SOL × $57.02</span><span class="r mono">$285,100.00</span></div>
-    <div class="vrow" id="cg-v2"><span class="m">89,190,995,000 BONK × $0.00000186</span><span class="r mono">$165,895.25</span></div>
-    <div class="vrow" id="cg-v3" style="border:0"><span class="m">value gap · block above 3%</span><span class="r mono c-block">−41.81%</span></div>
+    <div class="vrow" id="cg-v1"><span class="m">5,000 SOL × $55.75</span><span class="r mono">$278,750.00</span></div>
+    <div class="vrow" id="cg-v2"><span class="m">95,511,430,000 BONK × $0.0000018</span><span class="r mono">$171,920.57</span></div>
+    <div class="vrow" id="cg-v3" style="border:0"><span class="m">value gap · block above 3%</span><span class="r mono c-block">−38.32%</span></div>
   </div>
-  <div class="abs" id="cg-fresh" style="left:1110px;top:540px;width:710px">
+  <div class="abs" id="cg-fresh" style="left:1110px;top:496px;width:710px">
     <div class="lbl">Freshness · last_updated_at</div>
     <div class="gauge"><div class="mk" id="cg-mk"></div></div>
     <div style="display:flex;justify-content:space-between;font-size:22px;color:var(--dim2);margin-top:10px"><span>0</span><span id="cg-age" style="color:var(--green);font-weight:700">updated 4 s before the request ✓</span><span>15 min</span></div>
   </div>
-  <div class="abs" id="cg-warn" style="left:1110px;top:690px;width:740px">
+  <div class="abs" id="cg-depth" style="left:1110px;top:636px;width:710px">
+    <div class="lbl">Order vs all BONK DEX liquidity · the BLOCK run</div>
+    <div class="gauge2"><div class="fill" id="cg-dfill"></div><div class="lim" style="left:33.3%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:22px;color:var(--dim2);margin-top:10px"><span>$278,750 of $1,252,074</span><span>block at 10%</span><span id="cg-dpct" class="c-block" style="font-weight:800">22.26%</span></div>
+  </div>
+  <div class="abs" id="cg-warn" style="left:1110px;top:772px;width:740px">
     <div class="wchip" id="cg-w1"><span class="badge warn">WARN</span><span class="mono" style="font-size:24px">stale_reference</span><span style="color:var(--dim)">older than 15 min</span></div>
-    <div class="wchip" id="cg-w2"><span class="badge warn">WARN</span><span class="mono" style="font-size:24px">no_reference_price</span><span style="color:var(--dim)">not on CoinGecko</span></div>
+    <div class="wchip" id="cg-w2"><span class="badge warn">WARN</span><span class="mono" style="font-size:24px">no_reference_price</span><span style="color:var(--dim)">no coin or DEX price</span></div>
     <div class="wchip" id="cg-w3"><span class="badge warn">WARN</span><span class="mono" style="font-size:24px">reference_unavailable</span><span style="color:var(--dim)">API down</span></div>
   </div>
 </section>
@@ -308,7 +316,7 @@ body { font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; 
     <div class="abs center" id="cl-name" style="top:370px;font-size:120px;font-weight:800;letter-spacing:-3px">QuoteGuard</div>
     <div class="abs center" id="cl-tag" style="top:528px;font-size:54px;font-weight:600;color:#cfe3ff">Check the quote before you sign.</div>
     <div class="abs center mono" id="cl-url" style="top:640px;font-size:36px;color:#79c0ff">github.com/faizydroid/quoteguard</div>
-    <div class="abs center" id="cl-chips" style="top:730px"><span class="chip">no API key</span><span class="chip">read-only</span><span class="chip">MIT licence</span><span class="chip">18 offline tests</span><span class="chip">Long Tail · AI Agents track</span></div>
+    <div class="abs center" id="cl-chips" style="top:730px"><span class="chip">no API key</span><span class="chip">read-only</span><span class="chip">MIT licence</span><span class="chip">24 offline tests</span><span class="chip">Long Tail · AI Agents track</span></div>
   </div>
 </section>
 
@@ -356,24 +364,29 @@ function cues(sc) {
   return { c, d, w, end: sc.end - sc.start };
 }
 
-// ---------- demo data (docs/capture/agent-demo.txt, recorded 14 Dec 2026) ----------
+// ---------- demo data (docs/capture/agent-demo.txt, recorded 15 Dec 2026) ----------
 const DEMO = [
   { intent: "rebalance: move 1 SOL into USDC", verdict: "ALLOW", action: "execute the swap",
-    reasons: ["You'd receive $57.04 of USDC for $57.00 of SOL at CoinGecko prices: within 1.00% of market value (gap -0.069%)."],
-    panel: { intent: "Rebalance: move 1 SOL into USDC", metric: "−0.069%", num: -0.069, dec: 3, mlabel: "value gap vs CoinGecko market value", sub: "warn at 1% · block at 3%", act: "Executes the swap", icon: "▶" },
+    reasons: ["You'd receive $55.66 of USDC for $55.68 of SOL at CoinGecko prices: within 1.00% of market value (gap 0.037%)."],
+    panel: { intent: "Rebalance: move 1 SOL into USDC", metric: "0.037%", num: 0.037, dec: 3, mlabel: "value gap vs CoinGecko market value", sub: "warn at 1% · block at 3%", act: "Executes the swap", icon: "▶" },
     cv: "Allow", cr: "The quote", ca: "so the agent" },
   { intent: "momentum: buy BONK with 5,000 SOL in one order", verdict: "BLOCK", action: "refuse; tell the human why",
-    reasons: ["You'd receive $165,814.68 of Bonk for $285,000.00 of SOL at CoinGecko prices: 41.82% less than market value.", "This trade moves the pool price 42.11%."],
-    panel: { intent: "Momentum: buy BONK with 5,000 SOL in one order", metric: "42.11%", num: 42.11, dec: 2, mlabel: "pool price move, from the Jupiter quote", sub: "block above 5% · value gap −41.82%", act: "Refuses and tells the human why", icon: "✕" },
-    cv: "Block", cr: "The trade", ca: "The agent refuses" },
+    reasons: ["You'd receive $170,991.56 of Bonk for $278,400.00 of SOL at CoinGecko prices: 38.58% less than market value.",
+      "This $278,400.00 order is 22.24% of all the liquidity in the Bonk pools CoinGecko tracks ($1,252,074.06).",
+      "This trade moves the pool price 38.39%."],
+    panel: { intent: "Momentum: buy BONK with 5,000 SOL in one order", metric: "22.24%", num: 22.24, dec: 2, mlabel: "of all BONK DEX liquidity CoinGecko tracks", sub: "block above 10% · price moves 38.39%", act: "Refuses and tells the human why", icon: "✕" },
+    cv: "Block", cr: "That's twenty-two", ca: "The agent refuses" },
   { intent: "park 25 USDC in PYUSD", verdict: "WARN", action: "pause and ask the human, with QuoteGuard's reasons",
-    reasons: ["PYUSD has a permanent delegate that can move or burn tokens from any wallet.", "You'd receive $24.99 of PYUSD for $24.99 of USDC at CoinGecko prices: within 1.00% of market value (gap 0.001%)."],
+    reasons: ["PYUSD has a permanent delegate that can move or burn tokens from any wallet.", "You'd receive $25.00 of PYUSD for $24.99 of USDC at CoinGecko prices: within 1.00% of market value (gap -0.028%)."],
     panel: { intent: "Park 25 USDC in PYUSD", metric: "permanent delegate", mlabel: "a Token-2022 extension on PYUSD's mint", sub: "can move or burn tokens from any wallet", act: "Pauses and asks the human", icon: "?" },
     cv: "Warn", cr: "but P Y U S D", ca: "so the agent asks" },
-  { intent: "small BONK buy, but with a loose 10% slippage setting", verdict: "WARN", action: "pause and ask the human, with QuoteGuard's reasons",
-    reasons: ["With 1000 bps slippage you could receive as little as 13,824,270 Bonk, 9.78% below market value.", "Slippage tolerance of 1000 bps is above the 300 bps limit.", "You'd receive $28.57 of Bonk for $28.50 of SOL at CoinGecko prices: within 1.00% of market value (gap -0.25%)."],
-    panel: { intent: "Small BONK buy with a loose 10% slippage", metric: "−9.78%", num: -9.78, dec: 2, mlabel: "worst case after 1000 bps slippage", sub: "slippage limit is 300 bps", act: "Pauses and asks the human", icon: "?" },
-    cv: "Warn, again", cr: "The worst case", ca: "again" },
+  { intent: "trend-follow: put 5 SOL into WAGMI, a memecoin launched yesterday", verdict: "BLOCK", action: "refuse; tell the human why",
+    reasons: ["You'd receive $257.05 of WAGMI for $278.40 of SOL at CoinGecko prices (DEX price for WAGMI): 7.67% less than market value.",
+      "This $278.40 order is 17.82% of all the liquidity in the WAGMI pools CoinGecko tracks ($1,561.87).",
+      "This trade moves the pool price 7.93%.",
+      "The 10 largest wallets hold 61.79% of WAGMI (342 holders), so a few wallets can move its price."],
+    panel: { intent: "Trend-follow: 5 SOL into WAGMI, a meme coin launched yesterday", metric: "17.82%", num: 17.82, dec: 2, mlabel: "of all WAGMI DEX liquidity, from CoinGecko onchain data", sub: "10 wallets hold 61.79% · not listed as a CoinGecko coin", act: "Refuses and tells the human why", icon: "✕" },
+    cv: "Block", cr: "Its on-chain", ca: "Block", caOff: 0.8 },
 ];
 const VCOL = { ALLOW: "var(--green)", WARN: "var(--amber)", BLOCK: "var(--red)" };
 
@@ -443,9 +456,9 @@ const DRAW = {
     show($("hk-r2"), P(lt, r1 - 0.15, 0.5), { y: 24 });
     const f1 = P(lt, r1 + 0.1, 1.7, E.inOut3), f2 = P(lt, r1 + 1.1, 1.7, E.inOut3);
     $("hk-f1").style.width = `${100 * f1}%`;
-    $("hk-f2").style.width = `${58.19 * f2}%`;
-    $("hk-v1").textContent = money(285100 * f1);
-    $("hk-v2").textContent = money(165895.25 * f2);
+    $("hk-f2").style.width = `${61.68 * f2}%`;
+    $("hk-v1").textContent = money(278750 * f1);
+    $("hk-v2").textContent = money(171920.57 * f2);
     show($("hk-note"), P(lt, r1 + 0.6, 0.6), { y: 10 });
     const g = P(lt, r1 + 3.0, 0.6);
     $("hk-gap").style.opacity = g;
@@ -478,9 +491,8 @@ const DRAW = {
     show($("pb-c2"), P(lt, c(2) - 0.2, 0.7, E.out5), { y: 70 });
     show($("pb-c3"), P(lt, c(3) - 0.2, 0.7, E.out5), { y: 70 });
     $("pb-s1").textContent = `−${Math.round(40 * P(lt, w(1, "forty"), 1.0, E.out3))}%`;
-    const k = P(lt, c(2) + 0.3, 1.6, E.inOut3);
-    $("pb-knob").setAttribute("cx", lerp(14, 50, k));
-    $("pb-s2").textContent = `${(0.5 + 9.5 * k).toFixed(k > 0.99 ? 0 : 1)}% slippage`;
+    const k = P(lt, w(2, "a few wallets") - 0.1, 1.4, E.out3);
+    $("pb-s2").textContent = `${Math.round(62 * k)}%`;
     const words = [...$("pb-s3").querySelectorAll("span")];
     ["freeze", "mint", "tax", "take"].forEach((wd, i) => {
       const p = P(lt, w(3, wd) - 0.1, 0.4, E.outBack);
@@ -488,7 +500,7 @@ const DRAW = {
       words[i].style.color = p > 0.5 ? "#d7c6ff" : "";
     });
     show($("pb-json"), P(lt, c(4) - 0.1, 0.6), { y: 20 });
-    show($("pb-note"), P(lt, w(4, "and a language") - 0.2, 0.6), { y: 16 });
+    show($("pb-note"), P(lt, w(4, "and a model") - 0.2, 0.6), { y: 16 });
   },
 
   how(lt, sc, q) {
@@ -541,7 +553,7 @@ const DRAW = {
     const t0 = c(0);
     let off = 0;
     DEMO.forEach((cs, i) => {
-      const ci = c(i), tv = w(i, cs.cv) - 0.15, tr = w(i, cs.cr) - 0.2, ta = w(i, cs.ca) - 0.1;
+      const ci = c(i), tv = w(i, cs.cv) - 0.15, tr = w(i, cs.cr) - 0.2, ta = w(i, cs.ca) - 0.1 + (cs.caOff ?? 0);
       const intentEl = $(`tm-i${i}`);
       typeTo(intentEl, cs.intent, P(lt, ci - 0.2, 1.0, E.lin));
       $(`tm-c${i}`).style.opacity = lt >= ci - 0.25 ? 1 : 0;
@@ -582,10 +594,8 @@ const DRAW = {
     const { c, w } = q;
     show($("cg-k"), P(lt, 0.05, 0.6), { y: 14 });
     show($("cg-h"), P(lt, 0.15, 0.8, E.out5), { y: 34 });
-    show($("cg-l1"), P(lt, 0.5, 0.5), { y: 10 });
-    show($("cg-req"), P(lt, 0.6, 0.7, E.out5), { y: 30 });
-    show($("cg-l2"), P(lt, 1.6, 0.5), { y: 10 });
-    show($("cg-res"), P(lt, 1.7, 0.7, E.out5), { y: 30 });
+    show($("cg-l1"), P(lt, 0.45, 0.5), { y: 10 });
+    show($("cg-res"), P(lt, 0.55, 0.7, E.out5), { y: 30 });
     const v = w(1, "both sides") - 0.3;
     show($("cg-val"), P(lt, v, 0.6), { y: 20 });
     show($("cg-v1"), P(lt, v + 0.2, 0.5), { x: 40, y: 0 });
@@ -596,9 +606,22 @@ const DRAW = {
     $("cg-mk").style.left = `${lerp(96, 0.45, P(lt, f + 0.2, 1.1, E.inOut3))}%`;
     show($("cg-age"), P(lt, f + 1.1, 0.5), { y: 8 });
     $("cg-ts").style.background = `rgba(240,198,116,${0.28 * P(lt, f, 0.3, E.lin) * (1 - P(lt, f + 1.2, 0.8, E.lin))})`;
-    show($("cg-w1"), P(lt, w(2, "stale") - 0.15, 0.5, E.out5), { x: 50, y: 0 });
-    show($("cg-w2"), P(lt, w(2, "missing") - 0.15, 0.5, E.out5), { x: 50, y: 0 });
-    show($("cg-w3"), P(lt, w(2, "unreachable") - 0.15, 0.5, E.out5), { x: 50, y: 0 });
+    const d = w(2, "dex prices") - 0.3;
+    show($("cg-l2"), P(lt, d, 0.5), { y: 10 });
+    show($("cg-dex"), P(lt, d + 0.1, 0.6, E.out5), { y: 24 });
+    const pl = w(2, "pool liquidity") - 0.3;
+    show($("cg-depth"), P(lt, pl, 0.5), { y: 18 });
+    const fill = P(lt, pl + 0.3, 1.2, E.inOut3);
+    $("cg-dfill").style.width = `${(22.26 / 30) * 100 * fill}%`;
+    $("cg-dpct").textContent = `${(22.26 * fill).toFixed(2)}%`;
+    $("cg-res-r").style.background = `rgba(240,198,116,${0.28 * P(lt, pl, 0.3, E.lin) * (1 - P(lt, pl + 1.3, 0.8, E.lin))})`;
+    const h = w(2, "holder") - 0.3;
+    show($("cg-l3"), P(lt, h, 0.5), { y: 10 });
+    show($("cg-info"), P(lt, h + 0.1, 0.6, E.out5), { y: 24 });
+    $("cg-top10").style.background = `rgba(240,198,116,${0.3 * P(lt, h + 0.5, 0.3, E.lin) * (1 - P(lt, h + 1.8, 0.8, E.lin))})`;
+    show($("cg-w1"), P(lt, w(3, "stale") - 0.15, 0.5, E.out5), { x: 50, y: 0 });
+    show($("cg-w2"), P(lt, w(3, "missing") - 0.15, 0.5, E.out5), { x: 50, y: 0 });
+    show($("cg-w3"), P(lt, w(3, "unreachable") - 0.15, 0.5, E.out5), { x: 50, y: 0 });
   },
 
   solana(lt, sc, q) {
@@ -606,7 +629,8 @@ const DRAW = {
     show($("so-k"), P(lt, 0.05, 0.6), { y: 14 });
     show($("so-h"), P(lt, 0.15, 0.8, E.out5), { y: 34 });
     show($("so-panel"), P(lt, 0.4, 0.7, E.out5), { y: 40 });
-    const at = [w(0, "freeze"), w(0, "mint authority"), w(0, "permanent"), w(0, "transfer fees"), w(0, "hooks"), w(0, "hooks") + 0.55, w(0, "hooks") + 1.1];
+    const tf = w(0, "transfer fees");
+    const at = [w(0, "freeze"), w(0, "mint authority"), w(0, "permanent"), tf, tf + 0.55, tf + 1.1, tf + 1.65];
     at.forEach((t0, i) => {
       const r = $(`so-r${i}`), p = P(lt, t0 - 0.2, 0.45);
       r.style.opacity = 0.22 + 0.78 * p;
@@ -627,7 +651,7 @@ const DRAW = {
     show($("cl-h"), P(lt, 0.15, 0.8, E.out5), { y: 34 });
     show($("cl-c1"), P(lt, w(0, "MCP agent") - 0.3, 0.6, E.out5), { y: 50 });
     show($("cl-c2"), P(lt, w(0, "C L I") - 0.3, 0.6, E.out5), { y: 50 });
-    show($("cl-c3"), P(lt, w(0, "JavaScript") - 0.3, 0.6, E.out5), { y: 50 });
+    show($("cl-c3"), P(lt, w(0, "C L I") + 0.5, 0.6, E.out5), { y: 50 });
     const cfg = '{"mcpServers": {"quoteguard": {"command": "node", "args": ["bin/quoteguard.js", "mcp"]}}}';
     show($("cl-cfg"), P(lt, w(0, "one line") - 0.4, 0.5), { y: 20 });
     typeTo($("cl-cfg"), cfg, P(lt, w(0, "one line") - 0.2, 1.6, E.lin));
