@@ -45,7 +45,7 @@ It runs as an **MCP server**, so any MCP agent can call it (Claude, Cursor, Kiro
 
 ![Agent demo](docs/img/agent-demo.png)
 
-Demo video (under 3 minutes): https://faizydroid.github.io/quoteguard/
+Demo video (2:54, narrated, with captions): https://faizydroid.github.io/quoteguard/. It is rendered from code in [`docs/video`](docs/video).
 
 ## Setup
 

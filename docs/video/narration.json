@@ -1,0 +1,102 @@
+{
+  "voice": "af_heart",
+  "speed": 1.0,
+  "note": "text is the on-screen caption; say is what the voice reads (acronyms spelled out where the speech model needs it). Data shown comes from the runs in docs/capture, recorded on 14 Dec 2026, plus one CoinGecko response recorded on 15 Dec 2026.",
+  "scenes": [
+    {
+      "id": "hook", "lead": 0.8, "gap": 0.45, "tail": 1.4, "minDur": 0,
+      "lines": [
+        {"text": "An AI agent is about to swap 5,000 SOL for BONK in a single order.",
+         "say": "An AI agent is about to swap five thousand sol for Bonk, in a single order."},
+        {"text": "At market prices it would hand over $285,100 and get back about $166,000.",
+         "say": "At market prices, it would hand over two hundred eighty-five thousand dollars, and get back about one hundred sixty-six thousand."},
+        {"text": "QuoteGuard blocked it before the agent signed.",
+         "say": "Quote Guard blocked it, before the agent signed."}
+      ]
+    },
+    {
+      "id": "title", "lead": 0.5, "gap": 0.4, "tail": 1.6, "minDur": 6.5,
+      "lines": [
+        {"text": "QuoteGuard is the check an AI agent runs before it signs a Solana swap.",
+         "say": "Quote Guard is the check an AI agent runs before it signs a Solana swap."}
+      ]
+    },
+    {
+      "id": "problem", "lead": 0.5, "gap": 0.4, "tail": 1.2, "minDur": 0,
+      "lines": [
+        {"text": "Agents execute whatever the first quote says.",
+         "say": "Agents execute whatever the first quote says."},
+        {"text": "A big order on a thin pool can lose 40% of its value in one fill.",
+         "say": "A big order on a thin pool can lose forty percent of its value in one fill."},
+        {"text": "A loose slippage setting quietly accepts a much worse price.",
+         "say": "A loose slippage setting quietly accepts a much worse price."},
+        {"text": "And some tokens let their issuer freeze, mint, tax, or even take what you receive.",
+         "say": "And some tokens let their issuer freeze, mint, tax, or even take what you receive."},
+        {"text": "None of that is in the quote, and a language model can't guess the numbers.",
+         "say": "None of that is in the quote, and a language model can't guess the numbers."}
+      ]
+    },
+    {
+      "id": "how", "lead": 0.5, "gap": 0.45, "tail": 1.6, "minDur": 0,
+      "lines": [
+        {"text": "Before every swap, the agent makes one MCP tool call.",
+         "say": "Before every swap, the agent makes one MCP tool call."},
+        {"text": "QuoteGuard gets the route from Jupiter, values both sides at CoinGecko's market price, and reads the output token's mint on Solana.",
+         "say": "Quote Guard gets the route from Jupiter, values both sides at CoinGecko's market price, and reads the output token's mint on Solana."},
+        {"text": "Then it answers allow, warn, or block, and every reason carries the number and the source behind it.",
+         "say": "Then it answers allow, warn, or block. And every reason carries the number, and the source behind it."}
+      ]
+    },
+    {
+      "id": "demoIntro", "lead": 0.5, "gap": 0.4, "tail": 1.0, "minDur": 0,
+      "lines": [
+        {"text": "Here's a small trading agent connected to QuoteGuard over MCP, on live mainnet data.",
+         "say": "Here's a small trading agent, connected to Quote Guard over MCP, on live mainnet data."},
+        {"text": "It executes on allow, asks its human on warn, and refuses on block.",
+         "say": "It executes on allow, asks its human on warn, and refuses on block."}
+      ]
+    },
+    {
+      "id": "demo", "lead": 0.8, "gap": 0.9, "tail": 1.4, "minDur": 0,
+      "lines": [
+        {"text": "First, move 1 SOL into USDC. The quote is within a tenth of a percent of market value: allow, so the agent executes.",
+         "say": "First: move one sol into U S D C. The quote is within a tenth of a percent of market value. Allow, so the agent executes."},
+        {"text": "Next, buy BONK with 5,000 SOL in one order. The trade would move the pool price 42%: block. The agent refuses and tells its human why.",
+         "say": "Next: buy Bonk with five thousand sol, in one order. The trade would move the pool price forty-two percent. Block. The agent refuses, and tells its human why."},
+        {"text": "Then, park 25 USDC in PYUSD. The price is fine, but PYUSD has a permanent delegate that can move or burn tokens from any wallet: warn, so the agent asks first.",
+         "say": "Then: park twenty-five U S D C in P Y U S D. The price is fine, but P Y U S D has a permanent delegate, that can move or burn tokens from any wallet. Warn, so the agent asks first."},
+        {"text": "Last, a small BONK buy with 10% slippage. The worst case is almost 10% below market value: warn again.",
+         "say": "Last: a small Bonk buy, with ten percent slippage. The worst case is almost ten percent below market value. Warn, again."}
+      ]
+    },
+    {
+      "id": "coingecko", "lead": 0.5, "gap": 0.45, "tail": 1.4, "minDur": 0,
+      "lines": [
+        {"text": "CoinGecko is the independent reference price.",
+         "say": "CoinGecko is the independent reference price."},
+        {"text": "QuoteGuard prices both sides by mint, and checks how fresh each price is.",
+         "say": "Quote Guard prices both sides by mint, and checks how fresh each price is."},
+        {"text": "A stale, missing, or unreachable price becomes a named warning, never a silent allow.",
+         "say": "A stale, missing, or unreachable price becomes a named warning. Never a silent allow."}
+      ]
+    },
+    {
+      "id": "solana", "lead": 0.5, "gap": 0.45, "tail": 1.4, "minDur": 0,
+      "lines": [
+        {"text": "On Solana, it reads the mint account itself: freeze and mint authority, and Token-2022 extensions like permanent delegates, transfer fees and hooks.",
+         "say": "On Solana, it reads the mint account itself: freeze and mint authority, and Token twenty twenty-two extensions, like permanent delegates, transfer fees, and hooks."},
+        {"text": "It's read-only. It holds no keys and never signs.",
+         "say": "It's read-only. It holds no keys, and never signs."}
+      ]
+    },
+    {
+      "id": "close", "lead": 0.5, "gap": 0.5, "tail": 3.5, "minDur": 0,
+      "lines": [
+        {"text": "Add it to any MCP agent with one line of config, or use the CLI or the JavaScript library.",
+         "say": "Add it to any MCP agent with one line of config, or use the C L I, or the JavaScript library."},
+        {"text": "No API key needed. QuoteGuard: check the quote before you sign.",
+         "say": "No API key needed. Quote Guard. Check the quote, before you sign."}
+      ]
+    }
+  ]
+}

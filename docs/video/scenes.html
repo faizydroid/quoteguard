@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QuoteGuard demo: motion graphics</title>
+<!-- Rendered frame by frame by render.mjs: window.render(t) draws the frame at t seconds. Timings come from timeline.js (tts.py). -->
+<style>
+:root { --bg:#070b10; --panel:#0d141d; --panel2:#111a25; --line:#203043; --text:#e9eff6; --dim:#93a3b8; --dim2:#5d6d82;
+  --green:#3fb950; --amber:#e3a83a; --red:#ff5a52; --blue:#58a6ff; --orange:#f0883e; --violet:#a371f7; --teal:#2fd3b5; --cg:#8dc63f; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body { width:1920px; height:1080px; overflow:hidden; background:var(--bg); }
+body { font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; color:var(--text); }
+.mono { font-family:"Cascadia Mono","Cascadia Code",Consolas,monospace; }
+.abs { position:absolute; }
+.center { left:0; right:0; text-align:center; }
+#bg, #grid, .blob { position:absolute; }
+#bg { inset:0; overflow:hidden; }
+.blob { width:1500px; height:1500px; left:0; top:0; border-radius:50%; }
+#grid { inset:-80px; background-image:linear-gradient(rgba(255,255,255,.032) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.032) 1px, transparent 1px);
+  background-size:64px 64px; -webkit-mask-image:radial-gradient(ellipse at center, #000 35%, transparent 78%); mask-image:radial-gradient(ellipse at center, #000 35%, transparent 78%); }
+.scene { position:absolute; inset:0; opacity:0; visibility:hidden; transform-origin:50% 50%; }
+.kicker { font-size:24px; font-weight:700; letter-spacing:3.5px; text-transform:uppercase; color:var(--orange); }
+.h { font-size:72px; font-weight:750; letter-spacing:-1.5px; line-height:1.08; }
+.h2 { font-size:58px; font-weight:750; letter-spacing:-1px; line-height:1.1; }
+.card { background:linear-gradient(180deg, rgba(20,30,43,.92), rgba(12,18,27,.92)); border:1px solid var(--line); border-radius:22px; box-shadow:0 30px 80px rgba(0,0,0,.35); }
+.badge { display:inline-flex; align-items:center; justify-content:center; padding:10px 24px; border-radius:999px; font-weight:800; letter-spacing:2.5px; font-size:28px; }
+.badge.allow { background:var(--green); color:#04140a; } .badge.warn { background:var(--amber); color:#1a1000; } .badge.block { background:var(--red); color:#1c0302; }
+.badge.info { background:#2a3646; color:#c7d3e1; }
+.c-allow { color:var(--green); } .c-warn { color:var(--amber); } .c-block { color:var(--red); }
+#cap { position:absolute; left:50%; bottom:40px; transform:translateX(-50%); max-width:1700px; width:max-content; text-align:center; font-size:31px; line-height:1.36;
+  padding:13px 30px 15px; border-radius:16px; background:rgba(3,6,10,.80); border:1px solid rgba(255,255,255,.07); color:#f3f7fb; font-weight:500; opacity:0; }
+#brand { position:absolute; left:56px; top:38px; display:flex; align-items:center; gap:12px; font-size:26px; font-weight:700; letter-spacing:-.2px; opacity:0; }
+#attr { position:absolute; right:56px; top:46px; font-size:18px; color:var(--dim2); opacity:0; }
+#prog { position:absolute; left:0; top:0; height:4px; background:linear-gradient(90deg, var(--blue), var(--teal)); width:0; }
+#fade { position:absolute; inset:0; background:#000; opacity:0; }
+
+/* hook */
+.brow { display:grid; grid-template-columns:300px 1fr 300px; align-items:center; gap:28px; margin-bottom:34px; }
+.blbl { font-size:34px; color:var(--dim); font-weight:600; }
+.btrack { position:relative; height:72px; border-radius:16px; background:#0f1722; border:1px solid var(--line); overflow:hidden; }
+.bfill { position:absolute; left:0; top:0; bottom:0; width:0; border-radius:16px; }
+.bgap { position:absolute; top:0; bottom:0; left:58.19%; right:0; opacity:0;
+  background:repeating-linear-gradient(135deg, rgba(255,90,82,.42) 0 14px, rgba(255,90,82,.10) 14px 28px); }
+.bval { font-size:42px; font-weight:700; text-align:right; }
+.stamp { font-size:118px; font-weight:900; letter-spacing:8px; color:var(--red); border:10px solid var(--red); border-radius:24px; padding:4px 34px 8px;
+  background:rgba(22,6,8,.92); box-shadow:0 0 120px rgba(255,90,82,.35); transform-origin:50% 50%; opacity:0; }
+.lossbadge { font-size:46px; font-weight:800; color:var(--red); background:rgba(255,90,82,.12); border:2px solid rgba(255,90,82,.6); border-radius:16px; padding:6px 22px; opacity:0; }
+
+/* title */
+.pill { display:inline-block; padding:12px 26px; border-radius:999px; border:2px solid var(--c); color:var(--c); font-size:30px; font-weight:650;
+  background:color-mix(in srgb, var(--c) 12%, transparent); margin:0 8px; vertical-align:middle; }
+.plus { display:inline-block; font-size:36px; color:var(--dim2); margin:0 6px; vertical-align:middle; }
+#tt-pills .badge { margin:0 6px; vertical-align:middle; font-size:24px; padding:9px 20px; }
+#tt-name span { display:inline-block; }
+
+/* problem */
+.pcard { width:500px; height:340px; padding:36px 38px; }
+.pcard svg { width:64px; height:64px; margin-bottom:22px; }
+.pstat { font-size:72px; font-weight:800; letter-spacing:-1.5px; line-height:1.05; margin-bottom:16px; white-space:nowrap; }
+.ptxt { font-size:30px; color:var(--dim); line-height:1.3; }
+.qjson { font-size:28px; color:#b7c4d4; background:#0c131c; border:1px solid var(--line); border-radius:14px; padding:16px 24px; display:inline-block; }
+.qnote { display:block; margin-top:18px; font-size:34px; font-weight:650; color:#ffd2cf; }
+.qnote b { color:var(--red); }
+
+/* how */
+.node { padding:26px 30px; }
+.node b { display:block; font-size:38px; font-weight:750; margin-bottom:8px; }
+.node span { display:block; font-size:24px; color:var(--dim); line-height:1.32; }
+.src { border-color:color-mix(in srgb, var(--c) 55%, var(--line)); }
+.src b { color:var(--c); }
+.qg { display:flex; flex-direction:column; align-items:center; justify-content:center; border:2px solid rgba(88,166,255,.65); box-shadow:0 0 90px rgba(88,166,255,.25); }
+.qg b { font-size:44px; margin:12px 0 0; }
+.chip { display:inline-block; font-size:22px; padding:8px 16px; border-radius:12px; background:#101925; border:1px solid var(--line); color:#c3cfdd; margin:0 8px 10px 0; }
+.chip.mono { font-size:21px; }
+.lbl { font-size:22px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--dim2); margin-bottom:12px; }
+#hw-reason { padding:18px 24px; font-size:21px; line-height:1.5; color:#c6d2e0; white-space:pre; }
+.k { color:#79c0ff; } .s { color:#a5d6ff; } .n { color:#f0c674; }
+
+/* demo intro */
+.rule { display:flex; align-items:center; gap:34px; font-size:52px; font-weight:650; }
+.rule .badge { width:230px; font-size:34px; padding:14px 0; }
+.rule .arr { color:var(--dim2); font-size:48px; }
+
+/* demo */
+#tm { left:70px; top:110px; width:1130px; height:770px; padding:0; overflow:hidden; background:#04080d; }
+#tm-bar { height:48px; display:flex; align-items:center; gap:9px; padding:0 18px; background:#0e1620; border-bottom:1px solid var(--line); font-size:19px; color:var(--dim); }
+#tm-bar i { width:13px; height:13px; border-radius:50%; background:#3a4656; display:inline-block; }
+#tm-bar i:nth-child(1) { background:#ff5f57; } #tm-bar i:nth-child(2) { background:#febc2e; } #tm-bar i:nth-child(3) { background:#28c840; }
+#tm-view { position:absolute; left:0; right:0; top:48px; bottom:0; overflow:hidden; }
+#tm-body { padding:20px 30px; font-size:20px; line-height:1.5; color:#dbe4ee; font-family:"Cascadia Mono","Cascadia Code",Consolas,monospace; }
+.tl { white-space:pre-wrap; word-break:break-word; border-radius:6px; }
+.tl.cmd { color:#79c0ff; } .tl.dim { color:var(--dim2); }
+.tl.rs { padding-left:3.2em; text-indent:-1.1em; color:#aab8c8; }
+.tl.vl { padding-left:1.6em; } .tl.act { padding-left:1.6em; font-weight:600; }
+.case { margin-bottom:16px; }
+.dpanel { left:1250px; top:110px; width:600px; height:770px; padding:42px 46px; }
+.dp-case { font-size:22px; font-weight:700; letter-spacing:3px; color:var(--dim2); margin-bottom:16px; }
+.dp-intent { font-size:36px; font-weight:700; line-height:1.18; margin-bottom:28px; min-height:128px; }
+.dp-vwrap { position:relative; height:96px; }
+.dp-verdict { position:absolute; left:0; top:0; font-size:56px; padding:12px 40px; letter-spacing:5px; }
+.dp-check { position:absolute; left:0; top:14px; font-size:30px; color:var(--dim); padding:14px 28px; border-radius:999px; border:2px dashed #33465c; letter-spacing:1px; }
+.dp-metric { font-size:88px; font-weight:800; letter-spacing:-2px; margin-top:30px; line-height:1; }
+.dp-metric.txt { font-size:56px; letter-spacing:-1px; }
+.dp-mlabel { font-size:27px; color:var(--dim); margin-top:14px; }
+.dp-sub { font-size:25px; color:var(--dim2); margin-top:8px; }
+.dp-act { position:absolute; left:46px; right:46px; bottom:44px; display:flex; align-items:center; gap:18px; font-size:32px; font-weight:650; padding:20px 24px; border-radius:16px; }
+.dp-act .ic { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:900; color:#071018; flex:none; }
+
+/* coingecko */
+#cg-req, #cg-res { padding:22px 28px; font-size:22px; line-height:1.5; color:#c6d2e0; white-space:pre; }
+.vrow { display:flex; justify-content:space-between; align-items:baseline; font-size:30px; padding:14px 0; border-bottom:1px solid var(--line); }
+.vrow .m { font-size:28px; color:#c6d2e0; } .vrow .r { font-weight:750; }
+.gauge { position:relative; height:22px; border-radius:11px; background:linear-gradient(90deg, rgba(63,185,80,.55), rgba(63,185,80,.25) 70%, rgba(227,168,58,.45)); border:1px solid var(--line); }
+.gauge .mk { position:absolute; top:-10px; width:6px; height:42px; border-radius:3px; background:#fff; box-shadow:0 0 18px rgba(255,255,255,.7); left:0; }
+.wchip { display:flex; align-items:center; gap:16px; font-size:27px; margin-bottom:14px; }
+.wchip .badge { font-size:20px; padding:6px 14px; letter-spacing:1.5px; }
+
+/* solana */
+.mrow { display:grid; grid-template-columns:420px 1fr 170px; align-items:center; gap:18px; height:76px; padding:0 26px; border-bottom:1px solid rgba(32,48,67,.7); }
+.mrow b { font-size:29px; font-weight:700; } .mrow b small { font-size:20px; font-weight:600; color:var(--violet); margin-left:8px; }
+.mrow span { font-size:24px; color:var(--dim); }
+.mrow .sev { justify-self:end; font-size:19px; padding:6px 14px; letter-spacing:1.5px; }
+.mrow .tag { font-size:19px; font-style:normal; color:#0b0f14; background:#c8b5ff; border-radius:8px; padding:3px 10px; margin-left:10px; font-weight:700; }
+
+/* close */
+.icard { width:520px; height:250px; padding:32px 34px; }
+.icard b { display:block; font-size:36px; margin-bottom:14px; }
+.icard code { display:block; font-size:23px; color:#a5d6ff; line-height:1.5; }
+#cl-cfg { padding:22px 30px; font-size:25px; color:#c6d2e0; white-space:pre; }
+</style>
+<script src="timeline.js"></script>
+</head>
+<body>
+<div id="bg">
+  <div class="blob" id="b1" style="background:radial-gradient(circle, rgba(88,166,255,.20), transparent 62%)"></div>
+  <div class="blob" id="b2" style="background:radial-gradient(circle, rgba(163,113,247,.16), transparent 62%)"></div>
+  <div class="blob" id="b3" style="background:radial-gradient(circle, rgba(255,90,82,.28), transparent 60%); opacity:0"></div>
+  <div class="blob" id="b4" style="background:radial-gradient(circle, rgba(47,211,181,.13), transparent 62%)"></div>
+  <div id="grid"></div>
+</div>
+
+<!-- 1 · hook -->
+<section class="scene" id="hook">
+  <div class="abs kicker" id="hk-k" style="left:240px;top:150px">An AI agent's next order · live Jupiter quote, 14 Dec 2026</div>
+  <div class="abs" id="hk-order" style="left:232px;top:196px;font-size:132px;font-weight:800;letter-spacing:-3px;white-space:nowrap">
+    <span id="hk-o1" style="display:inline-block">5,000 SOL</span><span id="hk-o2" style="display:inline-block;color:var(--dim2);margin:0 36px">→</span><span id="hk-o3" style="display:inline-block;color:var(--orange)">BONK</span>
+  </div>
+  <div class="abs" style="left:240px;top:480px;width:1440px">
+    <div class="brow" id="hk-r1"><div class="blbl">You hand over</div><div class="btrack"><div class="bfill" id="hk-f1" style="background:linear-gradient(90deg,#2c66c9,#58a6ff)"></div></div><div class="bval mono" id="hk-v1">$0.00</div></div>
+    <div class="brow" id="hk-r2"><div class="blbl">You get back</div><div class="btrack"><div class="bfill" id="hk-f2" style="background:linear-gradient(90deg,#b8692a,#f0883e)"></div><div class="bgap" id="hk-gap"></div></div><div class="bval mono" id="hk-v2">$0.00</div></div>
+  </div>
+  <div class="abs" id="hk-note" style="left:568px;top:690px;font-size:26px;color:var(--dim)">both sides valued at CoinGecko market prices</div>
+  <div class="abs lossbadge" id="hk-loss" style="left:1106px;top:593px;font-size:38px;padding:2px 18px;background:rgba(20,6,8,.88)">−41.81%</div>
+  <div class="abs stamp" id="hk-stamp" style="left:960px;top:604px">BLOCK</div>
+  <div class="abs mono" id="hk-why" style="left:240px;top:800px;font-size:25px;color:#c9b4b2;opacity:0">BLOCK  This trade moves the pool price 42.10%. &nbsp;·&nbsp; route: BisonFi → Meteora DLMM → Bonkswap → Scorch</div>
+</section>
+
+<!-- 2 · title -->
+<section class="scene" id="title">
+  <svg class="abs" id="tt-sh" viewBox="0 0 100 100" style="left:860px;top:120px;width:200px;height:200px;overflow:visible">
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#58a6ff"/><stop offset="1" stop-color="#2fd3b5"/></linearGradient></defs>
+    <path id="tt-shp" d="M50 5 L89 19 V47 C89 72 72 88 50 96 C28 88 11 72 11 47 V19 Z" fill="url(#g1)" fill-opacity="0" stroke="url(#g1)" stroke-width="4" stroke-linejoin="round"/>
+    <path id="tt-ck" d="M31 50 L45 64 L70 36" fill="none" stroke="#06101a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div class="abs center" id="tt-name" style="top:356px;font-size:160px;font-weight:800;letter-spacing:-4px"></div>
+  <div class="abs center" id="tt-tag" style="top:580px;font-size:48px;color:#cdd8e4;font-weight:500">The check an AI agent runs before it signs a Solana swap.</div>
+  <div class="abs center" id="tt-pills" style="top:706px">
+    <span class="pill" style="--c:#2fd3b5">Jupiter quote</span><span class="plus">+</span><span class="pill" style="--c:#8dc63f">CoinGecko price</span><span class="plus">+</span><span class="pill" style="--c:#a371f7">Solana mint</span><span class="plus">→</span><span class="badge allow">ALLOW</span><span class="badge warn">WARN</span><span class="badge block">BLOCK</span>
+  </div>
+</section>
+
+<!-- 3 · problem -->
+<section class="scene" id="problem">
+  <div class="abs kicker" id="pb-k" style="left:150px;top:118px">The problem</div>
+  <div class="abs h" id="pb-h" style="left:150px;top:162px;width:1640px">Agents execute whatever the first quote says.</div>
+  <div class="abs card pcard" id="pb-c1" style="left:150px;top:340px">
+    <svg viewBox="0 0 64 64" fill="none" stroke="#ff5a52" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 L22 30 L32 22 L56 48"/><path d="M42 48 H56 V34"/></svg>
+    <div class="pstat c-block" id="pb-s1">−0%</div><div class="ptxt">A big order on a thin pool, filled in one go</div></div>
+  <div class="abs card pcard" id="pb-c2" style="left:710px;top:340px">
+    <svg viewBox="0 0 64 64" fill="none" stroke="#e3a83a" stroke-width="5" stroke-linecap="round"><path d="M6 32 H58"/><circle id="pb-knob" cx="14" cy="32" r="9" fill="#0d141d"/></svg>
+    <div class="pstat c-warn" id="pb-s2">0.5% slippage</div><div class="ptxt">A loose setting quietly accepts a much worse price</div></div>
+  <div class="abs card pcard" id="pb-c3" style="left:1270px;top:340px">
+    <svg viewBox="0 0 64 64" fill="none" stroke="#a371f7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="28" width="40" height="28" rx="6"/><path d="M20 28 V20 a12 12 0 0 1 24 0 V28"/></svg>
+    <div class="pstat" id="pb-s3" style="font-size:46px;color:var(--violet);white-space:normal;line-height:1.15;min-height:106px"><span>freeze</span> · <span>mint</span> · <span>tax</span> · <span>take</span></div><div class="ptxt">Issuer powers over the token</div></div>
+  <div class="abs" id="pb-q" style="left:150px;top:742px;width:1640px">
+    <span class="mono qjson" id="pb-json">quote = { "outAmount": "…", "priceImpactPct": "…", "routePlan": [ … ] }</span>
+    <span class="qnote" id="pb-note">Nothing in it says who can freeze, mint or tax the token. <b>A model can't guess the numbers.</b></span>
+  </div>
+</section>
+
+<!-- 4 · how -->
+<section class="scene" id="how">
+  <div class="abs kicker" id="hw-k" style="left:120px;top:96px">How it works</div>
+  <div class="abs h2" id="hw-h" style="left:120px;top:134px">One MCP tool call before every swap</div>
+  <svg class="abs" id="hw-svg" width="1920" height="1080" style="left:0;top:0;overflow:visible">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58a6ff"/></marker></defs>
+    <path id="hw-a1" d="M500 515 L766 515" stroke="#58a6ff" stroke-width="4" fill="none" marker-end="url(#ah)"/>
+    <path id="hw-a2" d="M1150 470 C1290 470 1280 282 1416 282" stroke="#2fd3b5" stroke-width="4" fill="none"/>
+    <path id="hw-a3" d="M1150 515 L1416 515" stroke="#8dc63f" stroke-width="4" fill="none"/>
+    <path id="hw-a4" d="M1150 560 C1290 560 1280 746 1416 746" stroke="#a371f7" stroke-width="4" fill="none"/>
+    <path id="hw-a5" d="M960 637 L960 676" stroke="#58a6ff" stroke-width="4" fill="none"/>
+    <circle id="hw-p2" r="8" fill="#2fd3b5"/><circle id="hw-p3" r="8" fill="#8dc63f"/><circle id="hw-p4" r="8" fill="#a371f7"/>
+  </svg>
+  <div class="abs mono" id="hw-call" style="left:520px;top:462px;font-size:24px;color:#79c0ff">check_swap</div>
+  <div class="abs card node" id="hw-agent" style="left:120px;top:420px;width:380px;height:190px">
+    <b>Your agent</b><span>about to sign a swap:<br>SOL → BONK, 5,000 SOL</span></div>
+  <div class="abs card node qg" id="hw-qg" style="left:770px;top:395px;width:380px;height:240px">
+    <svg viewBox="0 0 100 100" style="width:92px;height:92px"><path d="M50 5 L89 19 V47 C89 72 72 88 50 96 C28 88 11 72 11 47 V19 Z" fill="url(#g1)"/><path d="M31 50 L45 64 L70 36" fill="none" stroke="#06101a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b>QuoteGuard</b></div>
+  <div class="abs card node src" id="hw-s1" style="left:1420px;top:200px;width:410px;height:165px;--c:#2fd3b5"><b>Jupiter</b><span>route · output · minimum after slippage · price impact</span></div>
+  <div class="abs card node src" id="hw-s2" style="left:1420px;top:432px;width:410px;height:165px;--c:#8dc63f"><b>CoinGecko</b><span>USD price of both sides, with last_updated_at</span></div>
+  <div class="abs card node src" id="hw-s3" style="left:1420px;top:664px;width:410px;height:165px;--c:#a371f7"><b>Solana</b><span>mint account · authorities · Token-2022 extensions</span></div>
+  <div class="abs" id="hw-verd" style="left:640px;top:664px;width:640px;text-align:center">
+    <span class="badge allow" id="hw-v1">ALLOW</span>&nbsp;&nbsp;<span class="badge warn" id="hw-v2">WARN</span>&nbsp;&nbsp;<span class="badge block" id="hw-v3">BLOCK</span></div>
+  <div class="abs card mono" id="hw-reason" style="left:545px;top:742px;width:830px">{ <span class="k">severity</span>: <span class="s">"block"</span>, <span class="k">code</span>: <span class="s">"price_impact"</span>,
+  <span class="k">message</span>: <span class="s">"This trade moves the pool price 42.10%."</span>,
+  <span class="k">evidence</span>: { <span class="k">source</span>: <span class="s">"Jupiter quote"</span>, <span class="k">field</span>: <span class="s">"priceImpactPct"</span>,
+              <span class="k">value</span>: <span class="s">"0.42096…"</span> } }</div>
+  <div class="abs" id="hw-pol" style="left:120px;top:640px;width:420px">
+    <div class="lbl">Default policy · tunable</div>
+    <span class="chip" style="font-size:20px;padding:6px 14px;margin-bottom:8px">value gap: warn 1% · block 3%</span><span class="chip" style="font-size:20px;padding:6px 14px;margin-bottom:8px">price impact: warn 1% · block 5%</span><span class="chip" style="font-size:20px;padding:6px 14px;margin-bottom:8px">slippage ≤ 300 bps</span><span class="chip" style="font-size:20px;padding:6px 14px;margin-bottom:8px">price age ≤ 15 min</span>
+  </div>
+</section>
+
+<!-- 5 · demo intro -->
+<section class="scene" id="demoIntro">
+  <div class="abs kicker" id="di-k" style="left:150px;top:178px">Live demo</div>
+  <div class="abs h" id="di-h" style="left:150px;top:222px">A trading agent that asks first</div>
+  <div class="abs rule" id="di-r1" style="left:150px;top:410px"><span class="badge allow">ALLOW</span><span class="arr">→</span><span>execute the swap</span></div>
+  <div class="abs rule" id="di-r2" style="left:150px;top:530px"><span class="badge warn">WARN</span><span class="arr">→</span><span>pause and ask its human</span></div>
+  <div class="abs rule" id="di-r3" style="left:150px;top:650px"><span class="badge block">BLOCK</span><span class="arr">→</span><span>refuse, and say why</span></div>
+  <div class="abs" id="di-chips" style="left:150px;top:800px"><span class="chip">connected over MCP: check_swap · token_report</span><span class="chip">live Jupiter, CoinGecko and Solana mainnet data</span><span class="chip">recorded 14 Dec 2026</span><span class="chip">nothing is signed</span></div>
+</section>
+
+<!-- 6 · demo -->
+<section class="scene" id="demo">
+  <div class="abs card" id="tm"><div id="tm-bar"><i></i><i></i><i></i>&nbsp;&nbsp;demo agent ↔ QuoteGuard over MCP · live data</div><div id="tm-view"><div id="tm-body"></div></div></div>
+  <div id="dpanels"></div>
+</section>
+
+<!-- 7 · coingecko -->
+<section class="scene" id="coingecko">
+  <div class="abs kicker" id="cg-k" style="left:120px;top:96px;color:var(--cg)">How CoinGecko data is used</div>
+  <div class="abs h2" id="cg-h" style="left:120px;top:134px">The independent reference price</div>
+  <div class="abs lbl" id="cg-l1" style="left:120px;top:236px">The request QuoteGuard makes, by mint</div>
+  <div class="abs card mono" id="cg-req" style="left:120px;top:272px;width:930px"><span class="k">GET</span> /api/v3/simple/token_price/solana
+  ?contract_addresses=<span class="s">DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263</span>
+  &amp;vs_currencies=usd&amp;include_market_cap=true
+  &amp;include_24hr_vol=true&amp;include_last_updated_at=true</div>
+  <div class="abs lbl" id="cg-l2" style="left:120px;top:486px">Live response for BONK · 15 Dec 2026</div>
+  <div class="abs card mono" id="cg-res" style="left:120px;top:522px;width:930px">{ <span class="s">"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"</span>: {
+    <span class="k">"usd"</span>: <span class="n">1.81e-06</span>,
+    <span class="k">"usd_market_cap"</span>: <span class="n">159370982.78574786</span>,
+    <span class="k">"usd_24h_vol"</span>: <span class="n">16340797.99520936</span>,
+    <span class="k">"last_updated_at"</span>: <span class="n" id="cg-ts">1797338949</span> } }</div>
+  <div class="abs" id="cg-val" style="left:1110px;top:236px;width:710px">
+    <div class="lbl">Both sides at market value · the BLOCK run</div>
+    <div class="vrow" id="cg-v1"><span class="m">5,000 SOL × $57.02</span><span class="r mono">$285,100.00</span></div>
+    <div class="vrow" id="cg-v2"><span class="m">89,190,995,000 BONK × $0.00000186</span><span class="r mono">$165,895.25</span></div>
+    <div class="vrow" id="cg-v3" style="border:0"><span class="m">value gap · block above 3%</span><span class="r mono c-block">−41.81%</span></div>
+  </div>
+  <div class="abs" id="cg-fresh" style="left:1110px;top:540px;width:710px">
+    <div class="lbl">Freshness · last_updated_at</div>
+    <div class="gauge"><div class="mk" id="cg-mk"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:22px;color:var(--dim2);margin-top:10px"><span>0</span><span id="cg-age" style="color:var(--green);font-weight:700">updated 4 s before the request ✓</span><span>15 min</span></div>
+  </div>
+  <div class="abs" id="cg-warn" style="left:1110px;top:690px;width:740px">
+    <div class="wchip" id="cg-w1"><span class="badge warn">WARN</span><span class="mono" style="font-size:24px">stale_reference</span><span style="color:var(--dim)">older than 15 min</span></div>
+    <div class="wchip" id="cg-w2"><span class="badge warn">WARN</span><span class="mono" style="font-size:24px">no_reference_price</span><span style="color:var(--dim)">not on CoinGecko</span></div>
+    <div class="wchip" id="cg-w3"><span class="badge warn">WARN</span><span class="mono" style="font-size:24px">reference_unavailable</span><span style="color:var(--dim)">API down</span></div>
+  </div>
+</section>
+
+<!-- 8 · solana -->
+<section class="scene" id="solana">
+  <div class="abs kicker" id="so-k" style="left:120px;top:96px;color:var(--violet)">How Solana data is used</div>
+  <div class="abs h2" id="so-h" style="left:120px;top:134px">Reading what you'd actually receive</div>
+  <div class="abs card" id="so-panel" style="left:120px;top:246px;width:1160px;height:640px;overflow:hidden">
+    <div class="mono" style="padding:20px 26px;font-size:22px;color:#79c0ff;border-bottom:1px solid var(--line)">getAccountInfo(output mint) · SPL Token and Token-2022</div>
+    <div class="mrow" id="so-r0"><b>Freeze authority</b><span>can freeze any holder's tokens <i class="tag">PYUSD</i></span><span class="badge warn sev">WARN*</span></div>
+    <div class="mrow" id="so-r1"><b>Mint authority</b><span>can still increase the supply <i class="tag">PYUSD</i></span><span class="badge warn sev">WARN*</span></div>
+    <div class="mrow" id="so-r2"><b>Permanent delegate<small>2022</small></b><span>moves or burns tokens in any wallet <i class="tag">PYUSD</i></span><span class="badge block sev">BLOCK*</span></div>
+    <div class="mrow" id="so-r3"><b>Transfer fee<small>2022</small></b><span>takes a cut of every transfer</span><span class="badge warn sev">WARN</span></div>
+    <div class="mrow" id="so-r4"><b>Transfer hook<small>2022</small></b><span>runs a custom program on every transfer</span><span class="badge warn sev">WARN</span></div>
+    <div class="mrow" id="so-r5"><b>Non-transferable<small>2022</small></b><span>can't be moved after you receive it</span><span class="badge block sev">BLOCK</span></div>
+    <div class="mrow" id="so-r6" style="border:0"><b>Default frozen<small>2022</small></b><span>new accounts start frozen</span><span class="badge block sev">BLOCK</span></div>
+  </div>
+  <div class="abs" id="so-foot" style="left:120px;top:900px;font-size:21px;color:var(--dim2)">* one level softer for established tokens (verified on Jupiter and listed on CoinGecko) · transfer fee blocks at 3% or more</div>
+  <div class="abs card" id="so-ro" style="left:1340px;top:246px;width:480px;height:640px;padding:46px 40px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:26px">
+    <svg viewBox="0 0 64 64" style="width:96px;height:96px" fill="none" stroke="#58a6ff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="32" r="12"/><path d="M34 32 H58 M50 32 V42 M58 32 V40"/><path id="so-strike" d="M8 56 L56 8" stroke="#ff5a52" stroke-width="6"/></svg>
+    <div style="font-size:60px;font-weight:800;letter-spacing:-1px">Read-only</div>
+    <div style="font-size:32px;color:var(--dim);line-height:1.35">No keys. Never signs.<br>The agent keeps its own signer.</div>
+  </div>
+</section>
+
+<!-- 9 · close -->
+<section class="scene" id="close">
+  <div id="cl-a">
+    <div class="abs kicker" id="cl-k" style="left:150px;top:118px">Try it</div>
+    <div class="abs h" id="cl-h" style="left:150px;top:162px">Add it to any MCP agent</div>
+    <div class="abs card icard" id="cl-c1" style="left:150px;top:330px"><b>MCP server</b><code>check_swap<br>token_report</code></div>
+    <div class="abs card icard" id="cl-c2" style="left:700px;top:330px"><b>CLI</b><code>quoteguard check SOL USDC 1<br>quoteguard token &lt;mint&gt;</code></div>
+    <div class="abs card icard" id="cl-c3" style="left:1250px;top:330px"><b>JS library</b><code>checkSwap(request, sources)<br>tokenReport(query, sources)</code></div>
+    <div class="abs card mono" id="cl-cfg" style="left:150px;top:640px;width:1620px"></div>
+  </div>
+  <div id="cl-b">
+    <svg class="abs" id="cl-sh" viewBox="0 0 100 100" style="left:880px;top:190px;width:160px;height:160px"><path d="M50 5 L89 19 V47 C89 72 72 88 50 96 C28 88 11 72 11 47 V19 Z" fill="url(#g1)"/><path d="M31 50 L45 64 L70 36" fill="none" stroke="#06101a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="abs center" id="cl-name" style="top:370px;font-size:120px;font-weight:800;letter-spacing:-3px">QuoteGuard</div>
+    <div class="abs center" id="cl-tag" style="top:528px;font-size:54px;font-weight:600;color:#cfe3ff">Check the quote before you sign.</div>
+    <div class="abs center mono" id="cl-url" style="top:640px;font-size:36px;color:#79c0ff">github.com/faizydroid/quoteguard</div>
+    <div class="abs center" id="cl-chips" style="top:730px"><span class="chip">no API key</span><span class="chip">read-only</span><span class="chip">MIT licence</span><span class="chip">18 offline tests</span><span class="chip">Long Tail · AI Agents track</span></div>
+  </div>
+</section>
+
+<div id="brand"><svg viewBox="0 0 100 100" style="width:34px;height:34px"><path d="M50 5 L89 19 V47 C89 72 72 88 50 96 C28 88 11 72 11 47 V19 Z" fill="url(#g1)"/><path d="M31 50 L45 64 L70 36" fill="none" stroke="#06101a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>QuoteGuard</div>
+<div id="attr">Price data provided by CoinGecko · Routes by Jupiter · On-chain data from Solana</div>
+<div id="prog"></div>
+<div id="cap"></div>
+<div id="fade"></div>
+
+<script>
+"use strict";
+const TL = window.TL;
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, p) => a + (b - a) * p;
+const E = {
+  lin: (p) => p,
+  out3: (p) => 1 - Math.pow(1 - p, 3),
+  out5: (p) => 1 - Math.pow(1 - p, 5),
+  inOut3: (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2),
+  outBack: (p) => { const c1 = 1.6, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); },
+};
+const P = (t, a, d, e = E.out3) => e(clamp((t - a) / d));
+function show(el, p, o = {}) {
+  if (!el) return;
+  const { y = 30, x = 0, s = 1 } = o;
+  const q = 1 - p;
+  el.style.opacity = clamp(p);
+  el.style.transform = `translate(${x * q}px, ${y * q}px) scale(${s + (1 - s) * clamp(p, 0, 1.2)})`;
+}
+function typeTo(el, text, p) { el.textContent = text.slice(0, Math.round(text.length * clamp(p))); }
+function drawPath(el, p) { const L = el.getTotalLength(); el.style.strokeDasharray = `${L}`; el.style.strokeDashoffset = `${L * (1 - clamp(p))}`; }
+const money = (v) => "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+// cue helpers for a scene: c(i) line start, d(i) duration, w(i, phrase) when a phrase is spoken (by character position)
+function cues(sc) {
+  const c = (i) => sc.lines[i].start - sc.start;
+  const d = (i) => sc.lines[i].end - sc.lines[i].start;
+  const w = (i, phrase, off = 0) => {
+    const L = sc.lines[i];
+    const k = L.say.indexOf(phrase);
+    if (k < 0) throw new Error(`cue "${phrase}" not in ${sc.id}[${i}]`);
+    return c(i) + (k / L.say.length) * d(i) + off;
+  };
+  return { c, d, w, end: sc.end - sc.start };
+}
+
+// ---------- demo data (docs/capture/agent-demo.txt, recorded 14 Dec 2026) ----------
+const DEMO = [
+  { intent: "rebalance: move 1 SOL into USDC", verdict: "ALLOW", action: "execute the swap",
+    reasons: ["You'd receive $57.04 of USDC for $57.00 of SOL at CoinGecko prices: within 1.00% of market value (gap -0.069%)."],
+    panel: { intent: "Rebalance: move 1 SOL into USDC", metric: "−0.069%", num: -0.069, dec: 3, mlabel: "value gap vs CoinGecko market value", sub: "warn at 1% · block at 3%", act: "Executes the swap", icon: "▶" },
+    cv: "Allow", cr: "The quote", ca: "so the agent" },
+  { intent: "momentum: buy BONK with 5,000 SOL in one order", verdict: "BLOCK", action: "refuse; tell the human why",
+    reasons: ["You'd receive $165,814.68 of Bonk for $285,000.00 of SOL at CoinGecko prices: 41.82% less than market value.", "This trade moves the pool price 42.11%."],
+    panel: { intent: "Momentum: buy BONK with 5,000 SOL in one order", metric: "42.11%", num: 42.11, dec: 2, mlabel: "pool price move, from the Jupiter quote", sub: "block above 5% · value gap −41.82%", act: "Refuses and tells the human why", icon: "✕" },
+    cv: "Block", cr: "The trade", ca: "The agent refuses" },
+  { intent: "park 25 USDC in PYUSD", verdict: "WARN", action: "pause and ask the human, with QuoteGuard's reasons",
+    reasons: ["PYUSD has a permanent delegate that can move or burn tokens from any wallet.", "You'd receive $24.99 of PYUSD for $24.99 of USDC at CoinGecko prices: within 1.00% of market value (gap 0.001%)."],
+    panel: { intent: "Park 25 USDC in PYUSD", metric: "permanent delegate", mlabel: "a Token-2022 extension on PYUSD's mint", sub: "can move or burn tokens from any wallet", act: "Pauses and asks the human", icon: "?" },
+    cv: "Warn", cr: "but P Y U S D", ca: "so the agent asks" },
+  { intent: "small BONK buy, but with a loose 10% slippage setting", verdict: "WARN", action: "pause and ask the human, with QuoteGuard's reasons",
+    reasons: ["With 1000 bps slippage you could receive as little as 13,824,270 Bonk, 9.78% below market value.", "Slippage tolerance of 1000 bps is above the 300 bps limit.", "You'd receive $28.57 of Bonk for $28.50 of SOL at CoinGecko prices: within 1.00% of market value (gap -0.25%)."],
+    panel: { intent: "Small BONK buy with a loose 10% slippage", metric: "−9.78%", num: -9.78, dec: 2, mlabel: "worst case after 1000 bps slippage", sub: "slippage limit is 300 bps", act: "Pauses and asks the human", icon: "?" },
+    cv: "Warn, again", cr: "The worst case", ca: "again" },
+];
+const VCOL = { ALLOW: "var(--green)", WARN: "var(--amber)", BLOCK: "var(--red)" };
+
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+function buildDemo() {
+  const body = $("tm-body");
+  body.appendChild(el("div", "tl cmd", "$ node examples/agent-demo.js"));
+  body.appendChild(el("div", "tl dim", "Connected to QuoteGuard over MCP. Tools: check_swap, token_report"));
+  body.appendChild(el("div", "tl", " "));
+  DEMO.forEach((c, i) => {
+    const b = el("div", "case"); b.id = `tm-c${i}`;
+    const intent = el("div", "tl", `${i + 1}. Agent intent: <span id="tm-i${i}"></span>`);
+    const v = el("div", "tl vl", `QuoteGuard: <b style="color:${VCOL[c.verdict]}">${c.verdict}</b>`); v.id = `tm-v${i}`;
+    b.appendChild(intent); b.appendChild(v);
+    c.reasons.forEach((r, j) => { const e = el("div", "tl rs", "- " + esc(r)); e.id = `tm-r${i}-${j}`; b.appendChild(e); });
+    const a = el("div", "tl act", `Agent action: ${esc(c.action)}`); a.id = `tm-a${i}`; a.style.color = VCOL[c.verdict];
+    b.appendChild(a);
+    body.appendChild(b);
+  });
+  const f = el("div", "tl dim", "Price data provided by CoinGecko (https://www.coingecko.com). Routes by Jupiter. On-chain data from Solana."); f.id = "tm-foot";
+  body.appendChild(f);
+
+  const host = $("dpanels");
+  DEMO.forEach((c, i) => {
+    const p = el("div", "abs card dpanel"); p.id = `dp${i}`; p.style.opacity = 0;
+    const isTxt = c.panel.num == null;
+    p.innerHTML = `<div class="dp-case">CASE ${i + 1} OF 4</div>
+      <div class="dp-intent">${esc(c.panel.intent)}</div>
+      <div class="dp-vwrap"><span class="badge ${c.verdict.toLowerCase()} dp-verdict" id="dp-v${i}">${c.verdict}</span></div>
+      <div class="dp-metric ${isTxt ? "txt" : ""}" id="dp-m${i}" style="color:${VCOL[c.verdict]}">${c.panel.metric}</div>
+      <div class="dp-mlabel" id="dp-l${i}">${esc(c.panel.mlabel)}</div>
+      <div class="dp-sub" id="dp-s${i}">${esc(c.panel.sub)}</div>
+      <div class="dp-act" id="dp-a${i}" style="background:color-mix(in srgb, ${VCOL[c.verdict]} 14%, transparent);border:1px solid color-mix(in srgb, ${VCOL[c.verdict]} 45%, transparent)">
+        <span class="ic" style="background:${VCOL[c.verdict]}">${c.panel.icon}</span><span>${esc(c.panel.act)}</span></div>`;
+    host.appendChild(p);
+  });
+}
+
+function buildTitle() {
+  const name = $("tt-name");
+  name.innerHTML = [..."QuoteGuard"].map((ch) => `<span>${ch}</span>`).join("");
+}
+
+let demoScroll = null;
+function measureDemo() {
+  const view = $("tm-view").clientHeight;
+  demoScroll = DEMO.map((_, i) => {
+    const b = $(`tm-c${i}`);
+    let bottom = b.offsetTop + b.offsetHeight;
+    if (i === DEMO.length - 1) { const f = $("tm-foot"); bottom = f.offsetTop + f.offsetHeight; }
+    return Math.max(0, bottom - view + 26);
+  });
+}
+
+// ---------- scene drawers: (lt = seconds since scene start, sc, cue helpers) ----------
+const DRAW = {
+  hook(lt, sc, q) {
+    const { c, w } = q;
+    show($("hk-k"), P(lt, 0.15, 0.7), { y: 16 });
+    show($("hk-o1"), P(lt, 0.35, 0.8, E.out5), { y: 70 });
+    show($("hk-o2"), P(lt, 0.65, 0.7, E.out5), { x: -40, y: 0 });
+    show($("hk-o3"), P(lt, 0.85, 0.8, E.out5), { y: 70 });
+    const r1 = c(1) - 0.1;
+    show($("hk-r1"), P(lt, r1 - 0.35, 0.5), { y: 24 });
+    show($("hk-r2"), P(lt, r1 - 0.15, 0.5), { y: 24 });
+    const f1 = P(lt, r1 + 0.1, 1.7, E.inOut3), f2 = P(lt, r1 + 1.1, 1.7, E.inOut3);
+    $("hk-f1").style.width = `${100 * f1}%`;
+    $("hk-f2").style.width = `${58.19 * f2}%`;
+    $("hk-v1").textContent = money(285100 * f1);
+    $("hk-v2").textContent = money(165895.25 * f2);
+    show($("hk-note"), P(lt, r1 + 0.6, 0.6), { y: 10 });
+    const g = P(lt, r1 + 3.0, 0.6);
+    $("hk-gap").style.opacity = g;
+    show($("hk-loss"), P(lt, r1 + 3.1, 0.55, E.outBack), { y: 0, s: 0.6 });
+    const ts = w(2, "blocked") - 0.25;
+    const sp = P(lt, ts, 0.38, E.outBack);
+    const st = $("hk-stamp");
+    st.style.opacity = clamp(P(lt, ts, 0.12, E.lin));
+    st.style.transform = `translate(-50%, -50%) rotate(-9deg) scale(${lerp(2.6, 1, sp)})`;
+    const shake = lt > ts + 0.3 && lt < ts + 0.75 ? Math.sin((lt - ts) * 90) * 9 * (1 - (lt - ts - 0.3) / 0.45) : 0;
+    $("hook").style.translate = `${shake}px ${shake * 0.4}px`;
+    show($("hk-why"), P(lt, ts + 0.5, 0.6), { y: 14 });
+    $("b3").style.opacity = 0.25 + 0.75 * P(lt, ts, 0.4);
+  },
+
+  title(lt) {
+    drawPath($("tt-shp"), P(lt, 0.05, 1.2, E.inOut3));
+    $("tt-shp").setAttribute("fill-opacity", P(lt, 0.9, 0.6));
+    drawPath($("tt-ck"), P(lt, 1.15, 0.5));
+    [...$("tt-name").children].forEach((s, i) => show(s, P(lt, 0.25 + i * 0.045, 0.7, E.out5), { y: 80 }));
+    show($("tt-tag"), P(lt, 1.0, 0.8), { y: 24 });
+    [...$("tt-pills").children].forEach((s, i) => show(s, P(lt, 2.1 + i * 0.16, 0.55, E.outBack), { y: 20, s: 0.7 }));
+  },
+
+  problem(lt, sc, q) {
+    const { c, w } = q;
+    show($("pb-k"), P(lt, 0.05, 0.6), { y: 14 });
+    show($("pb-h"), P(lt, 0.15, 0.8, E.out5), { y: 40 });
+    show($("pb-c1"), P(lt, c(1) - 0.2, 0.7, E.out5), { y: 70 });
+    show($("pb-c2"), P(lt, c(2) - 0.2, 0.7, E.out5), { y: 70 });
+    show($("pb-c3"), P(lt, c(3) - 0.2, 0.7, E.out5), { y: 70 });
+    $("pb-s1").textContent = `−${Math.round(40 * P(lt, w(1, "forty"), 1.0, E.out3))}%`;
+    const k = P(lt, c(2) + 0.3, 1.6, E.inOut3);
+    $("pb-knob").setAttribute("cx", lerp(14, 50, k));
+    $("pb-s2").textContent = `${(0.5 + 9.5 * k).toFixed(k > 0.99 ? 0 : 1)}% slippage`;
+    const words = [...$("pb-s3").querySelectorAll("span")];
+    ["freeze", "mint", "tax", "take"].forEach((wd, i) => {
+      const p = P(lt, w(3, wd) - 0.1, 0.4, E.outBack);
+      words[i].style.opacity = clamp(0.18 + 0.82 * p);
+      words[i].style.color = p > 0.5 ? "#d7c6ff" : "";
+    });
+    show($("pb-json"), P(lt, c(4) - 0.1, 0.6), { y: 20 });
+    show($("pb-note"), P(lt, w(4, "and a language") - 0.2, 0.6), { y: 16 });
+  },
+
+  how(lt, sc, q) {
+    const { c, w } = q;
+    show($("hw-k"), P(lt, 0.05, 0.6), { y: 14 });
+    show($("hw-h"), P(lt, 0.15, 0.8, E.out5), { y: 34 });
+    show($("hw-agent"), P(lt, 0.35, 0.7, E.out5), { x: -60, y: 0 });
+    const a1 = w(0, "one MCP") - 0.3;
+    const pa1 = P(lt, a1, 0.7, E.inOut3);
+    drawPath($("hw-a1"), pa1);
+    // SVG draws a marker even where the dash hides the line, so attach the arrowhead only once the line has arrived
+    if (pa1 > 0.97) $("hw-a1").setAttribute("marker-end", "url(#ah)"); else $("hw-a1").removeAttribute("marker-end");
+    show($("hw-call"), P(lt, a1 + 0.4, 0.5), { y: 10 });
+    show($("hw-qg"), P(lt, w(0, "tool call") - 0.3, 0.6, E.outBack), { y: 0, s: 0.82 });
+    const t2 = w(1, "Jupiter") - 0.35, t3 = w(1, "CoinGecko") - 0.35, t4 = w(1, "Solana") - 0.35;
+    [[t2, "hw-a2", "hw-s1", "hw-p2"], [t3, "hw-a3", "hw-s2", "hw-p3"], [t4, "hw-a4", "hw-s3", "hw-p4"]].forEach(([t0, a, s, pk], i) => {
+      drawPath($(a), P(lt, t0, 0.6, E.inOut3));
+      show($(s), P(lt, t0 + 0.25, 0.6, E.out5), { x: 50, y: 0 });
+      const path = $(a), L = path.getTotalLength();
+      const live = lt > t0 + 0.6;
+      const ph = ((lt - t0) * 0.55 + i * 0.31) % 1;
+      const pt = path.getPointAtLength(L * ph);
+      const dot = $(pk);
+      dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y);
+      dot.style.opacity = live ? 0.9 * Math.sin(Math.PI * ph) : 0;
+    });
+    const v0 = c(2);
+    drawPath($("hw-a5"), P(lt, v0 - 0.2, 0.4));
+    show($("hw-v1"), P(lt, w(2, "allow") - 0.15, 0.5, E.outBack), { y: 0, s: 0.5 });
+    show($("hw-v2"), P(lt, w(2, "warn") - 0.15, 0.5, E.outBack), { y: 0, s: 0.5 });
+    show($("hw-v3"), P(lt, w(2, "block") - 0.15, 0.5, E.outBack), { y: 0, s: 0.5 });
+    show($("hw-reason"), P(lt, w(2, "every reason") - 0.2, 0.7, E.out5), { y: 30 });
+    show($("hw-pol"), P(lt, w(2, "the source") , 0.7), { y: 24 });
+  },
+
+  demoIntro(lt, sc, q) {
+    const { c, w } = q;
+    show($("di-k"), P(lt, 0.05, 0.6), { y: 14 });
+    show($("di-h"), P(lt, 0.15, 0.8, E.out5), { y: 40 });
+    show($("di-chips"), P(lt, w(0, "live mainnet") - 0.3, 0.7), { y: 20 });
+    show($("di-r1"), P(lt, w(1, "executes") - 0.2, 0.6, E.out5), { x: -60, y: 0 });
+    show($("di-r2"), P(lt, w(1, "asks") - 0.2, 0.6, E.out5), { x: -60, y: 0 });
+    show($("di-r3"), P(lt, w(1, "refuses") - 0.2, 0.6, E.out5), { x: -60, y: 0 });
+  },
+
+  demo(lt, sc, q) {
+    const { c, d, w, end } = q;
+    if (!demoScroll) measureDemo();
+    show($("tm"), P(lt, 0.0, 0.7, E.out5), { y: 40 });
+    const t0 = c(0);
+    let off = 0;
+    DEMO.forEach((cs, i) => {
+      const ci = c(i), tv = w(i, cs.cv) - 0.15, tr = w(i, cs.cr) - 0.2, ta = w(i, cs.ca) - 0.1;
+      const intentEl = $(`tm-i${i}`);
+      typeTo(intentEl, cs.intent, P(lt, ci - 0.2, 1.0, E.lin));
+      $(`tm-c${i}`).style.opacity = lt >= ci - 0.25 ? 1 : 0;
+      show($(`tm-v${i}`), P(lt, tr - 0.25, 0.35), { y: 6 });
+      const flash = P(lt, tv, 0.15, E.lin) * (1 - P(lt, tv + 0.35, 1.0, E.lin));
+      $(`tm-v${i}`).style.background = `color-mix(in srgb, ${VCOL[cs.verdict]} ${Math.round(28 * flash)}%, transparent)`;
+      cs.reasons.forEach((_, j) => show($(`tm-r${i}-${j}`), P(lt, tr + j * 0.35, 0.45), { y: 6 }));
+      show($(`tm-a${i}`), P(lt, ta, 0.4), { y: 6 });
+      if (i > 0) off = lerp(off, demoScroll[i], P(lt, ci - 0.3, 0.8, E.inOut3));
+      else off = demoScroll[0];
+      // side panel
+      const p = $(`dp${i}`);
+      const next = i < DEMO.length - 1 ? c(i + 1) : end + 1;
+      const pin = P(lt, ci - 0.25, 0.55, E.out5), pout = 1 - P(lt, next - 0.45, 0.3, E.lin);
+      p.style.opacity = Math.min(pin, pout);
+      p.style.transform = `translateX(${(1 - pin) * 60}px)`;
+      const vEl = $(`dp-v${i}`), pv = P(lt, tv, 0.45, E.outBack);
+      vEl.style.opacity = lt < tv ? 0.13 : clamp(0.13 + 0.87 * P(lt, tv, 0.15, E.lin));
+      vEl.style.filter = lt < tv ? "grayscale(1)" : "none";
+      vEl.style.transform = `scale(${lt < tv ? 1 : lerp(1.4, 1, pv)})`;
+      const pm = P(lt, tr, 0.9, E.out3);
+      show($(`dp-m${i}`), P(lt, tr, 0.4), { y: 16 });
+      if (cs.panel.num != null) {
+        const v = cs.panel.num * pm;
+        $(`dp-m${i}`).textContent = (v < 0 ? "−" : "") + Math.abs(v).toFixed(cs.panel.dec) + "%";
+      }
+      show($(`dp-l${i}`), P(lt, tr + 0.2, 0.5), { y: 10 });
+      show($(`dp-s${i}`), P(lt, tr + 0.4, 0.5), { y: 10 });
+      show($(`dp-a${i}`), P(lt, ta, 0.5, E.out5), { y: 24 });
+    });
+    const last = DEMO.length - 1;
+    show($("tm-foot"), P(lt, w(last, DEMO[last].ca) + 0.6, 0.6), { y: 6 });
+    $("tm-body").style.transform = `translateY(${-off}px)`;
+    $("b3").style.opacity = 0.7 * (P(lt, w(1, "Block") - 0.1, 0.4) * (1 - P(lt, c(2) - 0.4, 0.6)));
+  },
+
+  coingecko(lt, sc, q) {
+    const { c, w } = q;
+    show($("cg-k"), P(lt, 0.05, 0.6), { y: 14 });
+    show($("cg-h"), P(lt, 0.15, 0.8, E.out5), { y: 34 });
+    show($("cg-l1"), P(lt, 0.5, 0.5), { y: 10 });
+    show($("cg-req"), P(lt, 0.6, 0.7, E.out5), { y: 30 });
+    show($("cg-l2"), P(lt, 1.6, 0.5), { y: 10 });
+    show($("cg-res"), P(lt, 1.7, 0.7, E.out5), { y: 30 });
+    const v = w(1, "both sides") - 0.3;
+    show($("cg-val"), P(lt, v, 0.6), { y: 20 });
+    show($("cg-v1"), P(lt, v + 0.2, 0.5), { x: 40, y: 0 });
+    show($("cg-v2"), P(lt, v + 0.55, 0.5), { x: 40, y: 0 });
+    show($("cg-v3"), P(lt, v + 0.95, 0.5, E.outBack), { x: 40, y: 0 });
+    const f = w(1, "fresh") - 0.3;
+    show($("cg-fresh"), P(lt, f, 0.6), { y: 20 });
+    $("cg-mk").style.left = `${lerp(96, 0.45, P(lt, f + 0.2, 1.1, E.inOut3))}%`;
+    show($("cg-age"), P(lt, f + 1.1, 0.5), { y: 8 });
+    $("cg-ts").style.background = `rgba(240,198,116,${0.28 * P(lt, f, 0.3, E.lin) * (1 - P(lt, f + 1.2, 0.8, E.lin))})`;
+    show($("cg-w1"), P(lt, w(2, "stale") - 0.15, 0.5, E.out5), { x: 50, y: 0 });
+    show($("cg-w2"), P(lt, w(2, "missing") - 0.15, 0.5, E.out5), { x: 50, y: 0 });
+    show($("cg-w3"), P(lt, w(2, "unreachable") - 0.15, 0.5, E.out5), { x: 50, y: 0 });
+  },
+
+  solana(lt, sc, q) {
+    const { c, w } = q;
+    show($("so-k"), P(lt, 0.05, 0.6), { y: 14 });
+    show($("so-h"), P(lt, 0.15, 0.8, E.out5), { y: 34 });
+    show($("so-panel"), P(lt, 0.4, 0.7, E.out5), { y: 40 });
+    const at = [w(0, "freeze"), w(0, "mint authority"), w(0, "permanent"), w(0, "transfer fees"), w(0, "hooks"), w(0, "hooks") + 0.55, w(0, "hooks") + 1.1];
+    at.forEach((t0, i) => {
+      const r = $(`so-r${i}`), p = P(lt, t0 - 0.2, 0.45);
+      r.style.opacity = 0.22 + 0.78 * p;
+      const glow = P(lt, t0 - 0.2, 0.2, E.lin) * (1 - P(lt, t0 + 0.5, 0.8, E.lin));
+      r.style.background = `rgba(163,113,247,${0.16 * glow})`;
+    });
+    show($("so-foot"), P(lt, at[6] + 0.5, 0.6), { y: 8 });
+    const ro = c(1) - 0.2;
+    show($("so-ro"), P(lt, ro, 0.7, E.out5), { x: 60, y: 0 });
+    drawPath($("so-strike"), P(lt, w(1, "no keys") - 0.1, 0.5, E.inOut3));
+  },
+
+  close(lt, sc, q) {
+    const { c, w, end } = q;
+    const aOut = 1 - P(lt, c(1) - 0.45, 0.45, E.inOut3);
+    $("cl-a").style.opacity = aOut;
+    show($("cl-k"), P(lt, 0.05, 0.6), { y: 14 });
+    show($("cl-h"), P(lt, 0.15, 0.8, E.out5), { y: 34 });
+    show($("cl-c1"), P(lt, w(0, "MCP agent") - 0.3, 0.6, E.out5), { y: 50 });
+    show($("cl-c2"), P(lt, w(0, "C L I") - 0.3, 0.6, E.out5), { y: 50 });
+    show($("cl-c3"), P(lt, w(0, "JavaScript") - 0.3, 0.6, E.out5), { y: 50 });
+    const cfg = '{"mcpServers": {"quoteguard": {"command": "node", "args": ["bin/quoteguard.js", "mcp"]}}}';
+    show($("cl-cfg"), P(lt, w(0, "one line") - 0.4, 0.5), { y: 20 });
+    typeTo($("cl-cfg"), cfg, P(lt, w(0, "one line") - 0.2, 1.6, E.lin));
+    const b0 = c(1);
+    $("cl-b").style.opacity = P(lt, b0 - 0.2, 0.5, E.lin);
+    show($("cl-sh"), P(lt, b0, 0.6, E.outBack), { y: 0, s: 0.5 });
+    show($("cl-name"), P(lt, b0 + 0.1, 0.7, E.out5), { y: 50 });
+    show($("cl-tag"), P(lt, w(1, "Check the quote") - 0.2, 0.7, E.out5), { y: 30 });
+    show($("cl-url"), P(lt, w(1, "Check the quote") + 0.6, 0.6), { y: 20 });
+    [...$("cl-chips").children].forEach((s, i) => show(s, P(lt, w(1, "Check the quote") + 1.0 + i * 0.12, 0.5, E.outBack), { y: 14, s: 0.8 }));
+  },
+};
+
+const SCENES = TL.scenes;
+const CUES = Object.fromEntries(SCENES.map((s) => [s.id, cues(s)]));
+
+function render(t) {
+  // background drift
+  const k = t * 0.05;
+  $("b1").style.transform = `translate(${-300 + 260 * Math.sin(k * 1.3)}px, ${-520 + 180 * Math.cos(k)}px)`;
+  $("b2").style.transform = `translate(${900 + 220 * Math.cos(k * 0.9)}px, ${100 + 160 * Math.sin(k * 1.1)}px)`;
+  $("b3").style.transform = `translate(${420}px, ${-280}px)`;
+  $("b4").style.transform = `translate(${-200 + 200 * Math.sin(k * 0.7)}px, ${300 + 120 * Math.cos(k * 1.4)}px)`;
+  $("grid").style.transform = `translate(${(t * 6) % 64}px, ${(t * 3) % 64}px)`;
+  $("b3").style.opacity = 0;
+
+  SCENES.forEach((sc, i) => {
+    const node = $(sc.id);
+    const first = i === 0, last = i === SCENES.length - 1;
+    const visible = t >= sc.start - 0.001 && (last || t <= sc.end + 0.6);
+    if (!visible) { node.style.visibility = "hidden"; node.style.opacity = 0; return; }
+    node.style.visibility = "visible";
+    const fin = first ? 1 : P(t, sc.start, 0.55, E.inOut3);
+    const fout = last ? 1 : 1 - P(t, sc.end, 0.55, E.inOut3);
+    node.style.opacity = Math.min(fin, fout);
+    node.style.transform = `scale(${lerp(1.03, 1, fin) * lerp(0.975, 1, fout)})`;
+    DRAW[sc.id](t - sc.start, sc, CUES[sc.id]);
+  });
+
+  // chrome
+  const titleEnd = SCENES[1].end;
+  const closeB = CUES.close.c(1) + SCENES[SCENES.length - 1].start;
+  const chrome = P(t, titleEnd, 0.6) * (1 - P(t, closeB - 0.4, 0.4));
+  $("brand").style.opacity = chrome;
+  $("attr").style.opacity = chrome;
+  $("prog").style.width = `${(100 * t) / TL.duration}%`;
+  $("fade").style.opacity = P(t, TL.duration - 1.0, 1.0, E.lin);
+
+  // captions
+  let cap = null;
+  for (const sc of SCENES) for (const L of sc.lines) if (t >= L.start - 0.12 && t <= L.end + 0.35) cap = L;
+  const capEl = $("cap");
+  if (cap) {
+    if (capEl.textContent !== cap.text) capEl.textContent = cap.text;
+    capEl.style.opacity = Math.min(P(t, cap.start - 0.12, 0.2, E.lin), 1 - P(t, cap.end + 0.15, 0.2, E.lin));
+  } else capEl.style.opacity = 0;
+}
+
+buildTitle();
+buildDemo();
+window.render = render;
+window.ready = document.fonts.ready.then(() => { measureDemo(); render(0); return true; });
+const qs = new URLSearchParams(location.search);
+if (qs.has("t")) window.ready.then(() => render(parseFloat(qs.get("t"))));
+</script>
+</body>
+</html>
