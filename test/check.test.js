@@ -120,3 +120,59 @@ test("token reports combine market data, mint settings and the Jupiter listing",
   assert.equal(report.onchain.freezeAuthority, "7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar");
   assert.deepEqual(report.onchain.extensions, []);
 });
+
+const UNVERIFIED = { [RISKY]: { id: RISKY, symbol: "RISK", decimals: 6, isVerified: false, liquidity: 5e6 } };
+
+test("a token CoinGecko doesn't list as a coin is priced from CoinGecko's onchain DEX data", async () => {
+  const result = await checkSwap({ input: "SOL", output: "RISK", amount: "1" }, fakeSources({
+    prices: { [RISKY]: undefined }, onchain: { [RISKY]: { usd: 2, totalReserveUsd: 5e6 } }, outAmount: () => "28000000" }), now);
+  assert.equal(result.metrics.referenceKind.RISK, "onchain");
+  assert.ok(Math.abs(result.metrics.valueGapPct - 1.7544) < 0.001, String(result.metrics.valueGapPct));  // $56 for $57
+  assert.ok(codes(result).includes("warn:value_gap"));
+  assert.ok(codes(result).includes("info:onchain_reference"));
+  assert.ok(!codes(result).some((c) => c.endsWith(":no_reference_price")));
+  assert.match(result.reasons.find((r) => r.code === "value_gap").evidence.source, /onchain/);
+  assert.match(result.summary, /DEX price for RISK/);
+});
+
+test("an order that is a large share of the token's DEX liquidity warns, then blocks", async () => {
+  const sources = () => fakeSources({ onchain: { [RISKY]: { usd: 2, totalReserveUsd: 50000 } } });
+  const warn = await checkSwap({ input: "SOL", output: "RISK", amount: "20" }, sources(), now);   // $1,140 = 2.28%
+  assert.ok(codes(warn).includes("warn:liquidity_share"), codes(warn).join());
+  assert.ok(Math.abs(warn.metrics.liquiditySharePct - 2.28) < 0.001);
+  const block = await checkSwap({ input: "SOL", output: "RISK", amount: "100" }, sources(), now);  // $5,700 = 11.4%
+  assert.equal(block.verdict, "block");
+  assert.match(block.reasons.find((r) => r.code === "liquidity_share").message, /11\.40% of all the liquidity in the RISK pools/);
+  const small = await checkSwap({ input: "SOL", output: "RISK", amount: "1" }, sources(), now);
+  assert.ok(!codes(small).some((c) => c.endsWith(":liquidity_share")));
+});
+
+test("CoinGecko's holder, developer and honeypot data flag risky tokens", async () => {
+  const honeypot = await checkSwap({ input: "SOL", output: "RISK", amount: "1" }, fakeSources({ info: { [RISKY]: { is_honeypot: "yes" } } }), now);
+  assert.equal(honeypot.verdict, "block");
+  assert.ok(codes(honeypot).includes("block:honeypot"));
+  const concentrated = { [RISKY]: { holders: { count: 812, distribution_percentage: { top_10: "82.5" } }, developer_holding_percentage: "25.0" } };
+  const unknown = await checkSwap({ input: "SOL", output: "RISK", amount: "1" }, fakeSources({ tokens: UNVERIFIED, info: concentrated }), now);
+  assert.ok(codes(unknown).includes("warn:holder_concentration"));
+  assert.ok(codes(unknown).includes("warn:developer_holding"));
+  assert.match(unknown.reasons.find((r) => r.code === "holder_concentration").message, /82\.50% of RISK \(812 holders\)/);
+  const known = await checkSwap({ input: "SOL", output: "RISK", amount: "1" }, fakeSources({ info: concentrated }), now);
+  assert.ok(codes(known).includes("info:holder_concentration"), "verified and listed: info only");
+  assert.equal(known.verdict, "allow");
+});
+
+test("when the mint can't be read, CoinGecko's onchain authority data fills in", async () => {
+  const result = await checkSwap({ input: "SOL", output: "RISK", amount: "1" }, fakeSources({ tokens: UNVERIFIED, rpcDown: true,
+    info: { [RISKY]: { mint_authority: "yes", freeze_authority: "yes" } } }), now);
+  for (const code of ["warn:mint_unreadable", "warn:mint_authority", "warn:freeze_authority"]) assert.ok(codes(result).includes(code), code);
+  assert.match(result.reasons.find((r) => r.code === "mint_authority").evidence.source, /CoinGecko onchain token info/);
+});
+
+test("token reports add CoinGecko's DEX liquidity, holders and security flags", async () => {
+  const report = await tokenReport("RISK", fakeSources({ onchain: { [RISKY]: { usd: 2, totalReserveUsd: 18000, volume24hUsd: 9000 } },
+    info: { [RISKY]: { holders: { count: 40, distribution_percentage: { top_10: "91" } }, is_honeypot: "no", gt_score: 31.2 } } }));
+  assert.equal(report.dex.totalReserveUsd, 18000);
+  assert.equal(report.holders.top10Pct, 91);
+  assert.equal(report.security.honeypot, "no");
+  assert.ok(report.reasons.some((r) => r.code === "thin_liquidity" && /pools CoinGecko tracks/.test(r.message)));
+});

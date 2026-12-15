@@ -5,6 +5,9 @@ export const DEFAULTS = {
   jupiterBase: "https://lite-api.jup.ag",
   coingeckoBase: "https://api.coingecko.com/api/v3",
   coingeckoProBase: "https://pro-api.coingecko.com/api/v3",
+  // CoinGecko's onchain DEX data. With a CoinGecko key it comes from the CoinGecko API's /onchain endpoints;
+  // without one, from GeckoTerminal's public API, CoinGecko's free keyless door to the same data and response shapes.
+  onchainPublicBase: "https://api.geckoterminal.com/api/v2",
   solanaRpc: "https://api.mainnet-beta.solana.com",
   timeoutMs: 15000,
   cacheMs: 60000,
@@ -36,6 +39,9 @@ export function makeSources(options = {}) {
     : {};
   const jupBase = options.jupiterBase ?? DEFAULTS.jupiterBase;
   const rpcUrl = options.solanaRpc ?? DEFAULTS.solanaRpc;
+  const onBase = options.onchainBase ?? (options.coingeckoApiKey ? `${cgBase}/onchain` : DEFAULTS.onchainPublicBase);
+  const onHeaders = { accept: "application/json", ...(options.coingeckoApiKey ? cgHeaders : {}) };
+  const onName = options.coingeckoApiKey ? "CoinGecko onchain" : "CoinGecko onchain (GeckoTerminal)";
   const cache = new Map();
 
   async function request(source, url, init = {}, { attempts = 2 } = {}) {
@@ -46,13 +52,14 @@ export function makeSources(options = {}) {
       try {
         const response = await fetchImpl(url, { ...init, signal: controller.signal });
         if (response.status === 429 && attempt + 1 < attempts) {
-          const wait = Math.min(Number(response.headers?.get?.("retry-after")) || 3 * (attempt + 1), 15) * 1000;
+          const wait = Math.min(Number(response.headers?.get?.("retry-after")) || 4 * (attempt + 1), 20) * 1000;
           await (options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))))(wait);
           continue;
         }
         const text = await response.text();
         let body;
         try { body = text ? JSON.parse(text) : null; } catch { body = null; }
+        if (response.status === 429) throw new SourceError(source, "HTTP 429 rate limited");
         if (!response.ok) {
           const detail = body?.status?.error_message ?? body?.error?.message ?? body?.error ?? text.slice(0, 160);
           throw new SourceError(source, `HTTP ${response.status} ${typeof detail === "string" ? detail : JSON.stringify(detail)}`);
@@ -103,6 +110,47 @@ export function makeSources(options = {}) {
         const data = await request("CoinGecko", url, { headers: { accept: "application/json", ...cgHeaders } }, { attempts: 3 });
         const entry = data?.[mint] ?? data?.[mint.toLowerCase()] ?? null;
         return { data: entry && typeof entry.usd === "number" ? entry : null, source: { name: "CoinGecko simple/token_price", url } };
+      });
+    },
+
+    /**
+     * CoinGecko onchain DEX prices for Solana mints, in one request: USD price, the total USD liquidity of the
+     * pools that hold the token, 24h volume and market cap. Covers long-tail tokens CoinGecko doesn't list as coins.
+     */
+    async onchainPrices(mints) {
+      const list = [...new Set(mints)];
+      const url = `${onBase}/simple/networks/solana/token_price/${list.join(",")}` +
+        "?include_market_cap=true&include_24hr_vol=true&include_total_reserve_in_usd=true";
+      return cached(`onp:${list.join(",")}`, async () => {
+        const body = await request(`${onName} token_price`, url, { headers: onHeaders }, { attempts: 3 });
+        const a = body?.data?.attributes ?? {};
+        const num = (v) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
+        const data = {};
+        for (const mint of list) {
+          const usdPrice = num(a.token_prices?.[mint]);
+          data[mint] = usdPrice == null || usdPrice <= 0 ? null : {
+            usd: usdPrice,
+            totalReserveUsd: num(a.total_reserve_in_usd?.[mint]),
+            volume24hUsd: num(a.h24_volume_usd?.[mint]),
+            marketCapUsd: num(a.market_cap_usd?.[mint]),
+          };
+        }
+        return { data, source: { name: `${onName} simple/token_price`, url } };
+      });
+    },
+
+    /** CoinGecko onchain token info: holder count and concentration, honeypot flag, GeckoTerminal score, authorities. */
+    async tokenInfo(mint) {
+      const url = `${onBase}/networks/solana/tokens/${mint}/info`;
+      const source = { name: `${onName} token info`, url };
+      return cached(`info:${mint}`, async () => {
+        try {
+          const body = await request(`${onName} token info`, url, { headers: onHeaders }, { attempts: 3 });
+          return { data: body?.data?.attributes ?? null, source };
+        } catch (error) {
+          if (/HTTP 404/.test(error.message)) return { data: null, source };
+          throw error;
+        }
       });
     },
 

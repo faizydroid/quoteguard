@@ -2,26 +2,28 @@ Connected to QuoteGuard over MCP. Tools: check_swap, token_report
 
 1. Agent intent: rebalance: move 1 SOL into USDC
    QuoteGuard: ALLOW
-     - You'd receive $57.04 of USDC for $57.00 of SOL at CoinGecko prices: within 1.00% of market value (gap -0.069%).
+     - You'd receive $55.66 of USDC for $55.68 of SOL at CoinGecko prices: within 1.00% of market value (gap 0.037%).
    Agent action: execute the swap
 
 2. Agent intent: momentum: buy BONK with 5,000 SOL in one order
    QuoteGuard: BLOCK
-     - You'd receive $165,814.68 of Bonk for $285,000.00 of SOL at CoinGecko prices: 41.82% less than market value.
-     - This trade moves the pool price 42.11%.
+     - You'd receive $170,991.56 of Bonk for $278,400.00 of SOL at CoinGecko prices: 38.58% less than market value.
+     - This $278,400.00 order is 22.24% of all the liquidity in the Bonk pools CoinGecko tracks ($1,252,074.06).
+     - This trade moves the pool price 38.39%.
    Agent action: refuse; tell the human why
 
 3. Agent intent: park 25 USDC in PYUSD
    QuoteGuard: WARN
      - PYUSD has a permanent delegate that can move or burn tokens from any wallet.
-     - You'd receive $24.99 of PYUSD for $24.99 of USDC at CoinGecko prices: within 1.00% of market value (gap 0.001%).
+     - You'd receive $25.00 of PYUSD for $24.99 of USDC at CoinGecko prices: within 1.00% of market value (gap -0.028%).
    Agent action: pause and ask the human, with QuoteGuard's reasons
 
-4. Agent intent: small BONK buy, but with a loose 10% slippage setting
-   QuoteGuard: WARN
-     - With 1000 bps slippage you could receive as little as 13,824,270 Bonk, 9.78% below market value.
-     - Slippage tolerance of 1000 bps is above the 300 bps limit.
-     - You'd receive $28.57 of Bonk for $28.50 of SOL at CoinGecko prices: within 1.00% of market value (gap -0.25%).
-   Agent action: pause and ask the human, with QuoteGuard's reasons
+4. Agent intent: trend-follow: put 5 SOL into WAGMI, a memecoin launched yesterday
+   QuoteGuard: BLOCK
+     - You'd receive $257.05 of WAGMI for $278.40 of SOL at CoinGecko prices (DEX price for WAGMI): 7.67% less than market value.
+     - This $278.40 order is 17.82% of all the liquidity in the WAGMI pools CoinGecko tracks ($1,561.87).
+     - This trade moves the pool price 7.93%.
+     - The 10 largest wallets hold 61.79% of WAGMI (342 holders), so a few wallets can move its price.
+   Agent action: refuse; tell the human why
 
 Price data provided by CoinGecko (https://www.coingecko.com). Routes by Jupiter. On-chain data from Solana.

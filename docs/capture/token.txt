@@ -3,4 +3,5 @@ WARN: PYUSD
   WARN   PYUSD has a permanent delegate that can move or burn tokens from any wallet.
   info   PYUSD's freeze authority can freeze any holder's tokens. Common for regulated stablecoins.
   info   PYUSD's supply can still be increased by its mint authority.
+  info   The 10 largest wallets hold 83.37% of PYUSD (59,315 holders).
   Price data provided by CoinGecko (https://www.coingecko.com). Token records by Jupiter. On-chain data from Solana.

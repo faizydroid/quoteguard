@@ -33,6 +33,8 @@ export function fakeSources(o = {}) {
   const tokens = { ...TOKENS, ...(o.tokens ?? {}) };
   const prices = { ...PRICES, ...(o.prices ?? {}) };
   const mints = { ...MINTS, ...(o.mints ?? {}) };
+  const onchain = o.onchain ?? {};   // mint -> { usd, totalReserveUsd, volume24hUsd, marketCapUsd }
+  const info = o.info ?? {};         // mint -> CoinGecko onchain token info attributes
   const calls = [];
   const src = (name) => ({ name, url: `https://example.test/${name}` });
   return {
@@ -59,6 +61,14 @@ export function fakeSources(o = {}) {
       calls.push(["mintAccount", mint]);
       if (o.rpcDown) throw new Error("Solana RPC: timed out");
       return { data: mints[mint], source: src("Solana RPC getAccountInfo") };
+    },
+    async onchainPrices(list) {
+      calls.push(["onchainPrices", list]);
+      return { data: Object.fromEntries(list.map((m) => [m, onchain[m] ?? null])), source: src("CoinGecko onchain simple/token_price") };
+    },
+    async tokenInfo(mint) {
+      calls.push(["tokenInfo", mint]);
+      return { data: info[mint] ?? null, source: src("CoinGecko onchain token info") };
     },
   };
 }

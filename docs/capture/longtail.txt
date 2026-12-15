@@ -1,0 +1,11 @@
+$ quoteguard check SOL DHoLTtC6dYryFKSnaLu81c2yUAdVmtdSUUYMRYFpump 5
+BLOCK: 5 SOL -> 32,019,055 WAGMI. You'd receive $255.44 of WAGMI for $278.45 of SOL at CoinGecko prices (DEX price for WAGMI): 8.26% less than market value.
+  BLOCK  You'd receive $255.44 of WAGMI for $278.45 of SOL at CoinGecko prices (DEX price for WAGMI): 8.26% less than market value.
+  BLOCK  This $278.45 order is 18.05% of all the liquidity in the WAGMI pools CoinGecko tracks ($1,542.79).
+  BLOCK  This trade moves the pool price 8.22%.
+  WARN   The 10 largest wallets hold 61.79% of WAGMI (342 holders), so a few wallets can move its price.
+  WARN   WAGMI is not verified on Jupiter.
+  WARN   The WAGMI pools CoinGecko tracks hold $1,542.79 in total, below the $25,000.00 minimum.
+  info   WAGMI isn't listed as a coin on CoinGecko, so its price comes from CoinGecko's onchain DEX data: $0.000007978, from pools holding $1,542.79.
+  route: Pump.fun; price impact 8.222%; value gap 8.264%
+  Price data provided by CoinGecko (https://www.coingecko.com). Routes by Jupiter. On-chain data from Solana.

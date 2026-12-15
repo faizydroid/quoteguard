@@ -20,6 +20,10 @@ export const DEFAULT_POLICY = Object.freeze({
   maxReferenceAgeSec: 900,   // a CoinGecko price older than this can't vouch for the quote
   minLiquidityUsd: 25000,
   requireReferencePrice: false,
+  liquidityShareWarnPct: 2,  // the order is this share of all the token's DEX liquidity (CoinGecko onchain): warn
+  liquidityShareBlockPct: 10, // ... block
+  maxTop10HolderPct: 50,     // the 10 largest wallets hold more than this of a token that isn't established: warn
+  maxDeveloperHoldingPct: 10, // the wallet that created the token still holds more than this: warn
 });
 
 const SEVERITY = { info: 0, warn: 1, block: 2 };
@@ -84,11 +88,19 @@ function extension(mintData, name) {
   return (mintData?.extensions ?? []).find((e) => e.extension === name)?.state ?? null;
 }
 
-/** On-chain and listing checks for one token. Returns reasons plus the facts they rest on. */
-export function tokenReasons(token, mint, reference, policy) {
+/**
+ * On-chain and listing checks for one token. Returns reasons plus the facts they rest on.
+ * extra.onchain: { data: {usd, totalReserveUsd, ...} | null, source } from CoinGecko's onchain token_price.
+ * extra.info: { data: token info attributes | null, source } from CoinGecko's onchain token info.
+ */
+export function tokenReasons(token, mint, reference, policy, extra = {}) {
   const reasons = [];
   const add = (severity, code, message, evidence) => reasons.push({ severity, code, message, evidence });
-  const listed = reference?.data != null;
+  const dex = extra.onchain?.data ?? null;
+  const info = extra.info?.data ?? null;
+  const infoSrc = extra.info?.source?.name ?? "CoinGecko onchain token info";
+  const hasCoinPrice = reference?.data != null;
+  const listed = hasCoinPrice || Boolean(info?.coingecko_coin_id);  // CoinGecko lists it as a coin
   const established = token.verified && listed;  // two independent sources know this token
 
   if (mint?.data) {
@@ -133,19 +145,59 @@ export function tokenReasons(token, mint, reference, policy) {
         { source: src, field: "extensions.defaultAccountState.accountState", value: state });
     }
   }
+  if (info) {
+    if (String(info.is_honeypot).toLowerCase() === "yes") {
+      add("block", "honeypot", `CoinGecko's onchain data flags ${token.symbol} as a honeypot: you may not be able to sell it.`,
+        { source: infoSrc, field: "is_honeypot", value: info.is_honeypot });
+    }
+    const top10 = Number(info.holders?.distribution_percentage?.top_10);
+    const holders = Number(info.holders?.count);
+    if (Number.isFinite(top10) && top10 > policy.maxTop10HolderPct) {
+      add(established ? "info" : "warn", "holder_concentration",
+        `The 10 largest wallets hold ${pct(top10)} of ${token.symbol}` + (Number.isFinite(holders) ? ` (${holders.toLocaleString("en-US")} holders)` : "") +
+        (established ? "." : ", so a few wallets can move its price."),
+        { source: infoSrc, field: "holders.distribution_percentage.top_10", value: top10 });
+    }
+    const dev = Number(info.developer_holding_percentage);
+    if (info.developer_holding_percentage != null && Number.isFinite(dev) && dev > policy.maxDeveloperHoldingPct) {
+      add(established ? "info" : "warn", "developer_holding", `The wallet that created ${token.symbol} still holds ${pct(dev)} of it.`,
+        { source: infoSrc, field: "developer_holding_percentage", value: dev });
+    }
+    if (!mint?.data) {  // the chain couldn't be read: CoinGecko's view of the authorities fills in
+      if (info.mint_authority === "yes") {
+        add(established ? "info" : "warn", "mint_authority", `${token.symbol}'s supply can still be increased, per CoinGecko's onchain data.`,
+          { source: infoSrc, field: "mint_authority", value: "yes" });
+      }
+      if (info.freeze_authority === "yes") {
+        add(established ? "info" : "warn", "freeze_authority", `${token.symbol}'s tokens can be frozen, per CoinGecko's onchain data.`,
+          { source: infoSrc, field: "freeze_authority", value: "yes" });
+      }
+    }
+  }
   if (!token.verified) {
     add("warn", "unverified", `${token.symbol} is not verified on Jupiter.`, { source: token.source.name, field: "isVerified", value: false });
   }
-  if (token.liquidityUsd != null && token.liquidityUsd < policy.minLiquidityUsd) {
+  // Liquidity: CoinGecko's onchain total across the token's pools when known, else Jupiter's figure.
+  if (dex?.totalReserveUsd != null && dex.totalReserveUsd < policy.minLiquidityUsd) {
+    add("warn", "thin_liquidity", `The ${token.symbol} pools CoinGecko tracks hold ${usd(dex.totalReserveUsd)} in total, below the ${usd(policy.minLiquidityUsd)} minimum.`,
+      { source: extra.onchain.source.name, field: "total_reserve_in_usd", value: dex.totalReserveUsd });
+  } else if (dex?.totalReserveUsd == null && token.liquidityUsd != null && token.liquidityUsd < policy.minLiquidityUsd) {
     add("warn", "thin_liquidity", `${token.symbol} has ${usd(token.liquidityUsd)} of liquidity, below the ${usd(policy.minLiquidityUsd)} minimum.`,
       { source: token.source.name, field: "liquidity", value: token.liquidityUsd });
   }
-  if (!listed) {
+  if (!hasCoinPrice && dex) {
+    const why = reference?.error ? `Couldn't get CoinGecko's coin price for ${token.symbol} (${reference.error}), so its price comes from`
+      : `${token.symbol} isn't listed as a coin on CoinGecko, so its price comes from`;
+    add("info", "onchain_reference", `${why} CoinGecko's onchain DEX data: ` +
+      `${usd(dex.usd)}` + (dex.totalReserveUsd != null ? `, from pools holding ${usd(dex.totalReserveUsd)}` : "") + ".",
+      { source: extra.onchain.source.name, field: "token_prices", value: dex.usd });
+  } else if (!hasCoinPrice) {
     const unreachable = reference?.error;
+    const dexNote = extra.onchainError ? ` CoinGecko's onchain DEX price couldn't be fetched either (${extra.onchainError}).` : "";
     add(policy.requireReferencePrice ? "block" : "warn", unreachable ? "reference_unavailable" : "no_reference_price",
-      unreachable
+      (unreachable
         ? `Couldn't get CoinGecko's price for ${token.symbol} (${unreachable}), so nothing independent can vouch for its value right now.`
-        : `CoinGecko has no price for ${token.symbol}, so nothing independent can vouch for its value.`,
+        : `CoinGecko has no price for ${token.symbol}, so nothing independent can vouch for its value.`) + dexNote,
       { source: reference?.source?.name ?? "CoinGecko", field: "usd", value: null });
   }
   return reasons;
@@ -166,11 +218,14 @@ export async function checkSwap(request, sources, now = () => Date.now()) {
   const amountRaw = toRawAmount(request.amount, input.decimals);
 
   const settle = (p) => p.then((v) => ({ ok: v }), (error) => ({ error: String(error?.message ?? error) }));
-  const [quoteR, refInR, refOutR, mintOutR] = await Promise.all([
+  const optional = (name, ...args) => (typeof sources[name] === "function" ? settle(sources[name](...args)) : Promise.resolve({ skipped: true }));
+  const [quoteR, refInR, refOutR, mintOutR, dexR, infoR] = await Promise.all([
     settle(sources.quote(input.mint, output.mint, amountRaw, slippageBps)),
     settle(sources.coingeckoPrice(input.mint)),
     settle(sources.coingeckoPrice(output.mint)),
     settle(sources.mintAccount(output.mint)),
+    optional("onchainPrices", [input.mint, output.mint]),
+    Object.values(KNOWN_MINTS).includes(output.mint) ? Promise.resolve({ skipped: true }) : optional("tokenInfo", output.mint),
   ]);
   if (quoteR.error) throw new Error(`no route: ${quoteR.error}`);
 
@@ -187,6 +242,10 @@ export async function checkSwap(request, sources, now = () => Date.now()) {
   if (refInR.ok) sourcesUsed.push(refInR.ok.source);
   if (refOutR.ok) sourcesUsed.push(refOutR.ok.source);
   if (mintOutR.ok) sourcesUsed.push(mintOutR.ok.source);
+  if (dexR.ok) sourcesUsed.push(dexR.ok.source);
+  if (infoR.ok) sourcesUsed.push(infoR.ok.source);
+  const dexSide = (mint) => (dexR.ok ? { data: dexR.ok.data?.[mint] ?? null, source: dexR.ok.source } : null);
+  const dexIn = dexSide(input.mint), dexOut = dexSide(output.mint);
 
   const metrics = {
     inAmount: inUi, outAmount: outUi, minOutAmount: minOutUi,
@@ -195,28 +254,37 @@ export async function checkSwap(request, sources, now = () => Date.now()) {
     route: (quote.routePlan ?? []).map((r) => r.swapInfo?.label).filter(Boolean),
   };
 
+  // The reference price for each side: CoinGecko's coin price (with its update time) when CoinGecko lists the token,
+  // otherwise CoinGecko's onchain DEX price, which also covers the long tail of tokens that aren't listed as coins.
+  const pick = (ref, dex) => (ref.data ? { kind: "coingecko", usd: ref.data.usd, updatedAt: ref.data.last_updated_at, source: ref.source.name }
+    : dex?.data ? { kind: "onchain", usd: dex.data.usd, updatedAt: null, source: dex.source.name } : null);
+  const rIn = pick(refIn, dexIn), rOut = pick(refOut, dexOut);
+  metrics.referenceKind = { [input.symbol]: rIn?.kind ?? null, [output.symbol]: rOut?.kind ?? null };
+
   const nowSec = Math.floor(now() / 1000);
-  const ages = [refIn.data?.last_updated_at, refOut.data?.last_updated_at].filter(Number.isFinite).map((t) => nowSec - t);
+  const ages = [rIn?.updatedAt, rOut?.updatedAt].filter(Number.isFinite).map((t) => nowSec - t);
   const referenceAgeSec = ages.length ? Math.max(...ages) : null;
   const stale = referenceAgeSec != null && referenceAgeSec > policy.maxReferenceAgeSec;
 
-  if (refIn.data && refOut.data) {
-    const valueIn = inUi * refIn.data.usd;
-    const valueOut = outUi * refOut.data.usd;
-    const worstOut = minOutUi * refOut.data.usd;
-    metrics.referencePrice = refIn.data.usd / refOut.data.usd;
+  if (rIn && rOut) {
+    const valueIn = inUi * rIn.usd;
+    const valueOut = outUi * rOut.usd;
+    const worstOut = minOutUi * rOut.usd;
+    metrics.referencePrice = rIn.usd / rOut.usd;
     metrics.valueInUsd = valueIn;
     metrics.valueOutUsd = valueOut;
     metrics.valueGapPct = ((valueIn - valueOut) / valueIn) * 100;
     metrics.worstCaseGapPct = ((valueIn - worstOut) / valueIn) * 100;
     metrics.referenceAgeSec = referenceAgeSec;
     const evidence = {
-      source: "CoinGecko simple/token_price + Jupiter quote",
+      source: `${[...new Set([rIn.source, rOut.source])].join(" + ")} + Jupiter quote`,
       field: "valueGapPct",
       value: Number(metrics.valueGapPct.toFixed(4)),
-      inputs: { [`${input.symbol}_usd`]: refIn.data.usd, [`${output.symbol}_usd`]: refOut.data.usd, inAmount: inUi, outAmount: outUi },
+      inputs: { [`${input.symbol}_usd`]: rIn.usd, [`${output.symbol}_usd`]: rOut.usd, inAmount: inUi, outAmount: outUi },
     };
-    const gapText = `You'd receive ${usd(valueOut)} of ${output.symbol} for ${usd(valueIn)} of ${input.symbol} at CoinGecko prices`;
+    const dexNames = [rIn, rOut].map((r, i) => (r.kind === "onchain" ? [input, output][i].symbol : null)).filter(Boolean);
+    const gapText = `You'd receive ${usd(valueOut)} of ${output.symbol} for ${usd(valueIn)} of ${input.symbol} at CoinGecko prices` +
+      (dexNames.length ? ` (DEX price for ${dexNames.join(" and ")})` : "");
     if (stale) {
       add("warn", "stale_reference", `CoinGecko's price is ${Math.round(referenceAgeSec / 60)} minutes old, too old to vouch for this quote.`,
         { source: refOut.source.name, field: "last_updated_at", value: referenceAgeSec });
@@ -231,6 +299,19 @@ export async function checkSwap(request, sources, now = () => Date.now()) {
       add("warn", "slippage_exposure",
         `With ${slippageBps} bps slippage you could receive as little as ${amt(minOutUi)} ${output.symbol}, ${pct(metrics.worstCaseGapPct)} below market value.`,
         { source: "Jupiter quote otherAmountThreshold", field: "otherAmountThreshold", value: quote.otherAmountThreshold });
+    }
+    // Order size against market depth: the thinner token's total liquidity across the DEX pools CoinGecko tracks.
+    const depth = [[input, dexIn?.data], [output, dexOut?.data]].filter(([, d]) => d?.totalReserveUsd > 0)
+      .sort((a, b) => a[1].totalReserveUsd - b[1].totalReserveUsd)[0];
+    if (depth) {
+      const [token, d] = depth;
+      const share = (valueIn / d.totalReserveUsd) * 100;
+      metrics.liquidityUsd = d.totalReserveUsd;
+      metrics.liquiditySharePct = share;
+      const text = `This ${usd(valueIn)} order is ${pct(share)} of all the liquidity in the ${token.symbol} pools CoinGecko tracks (${usd(d.totalReserveUsd)}).`;
+      const ev = { source: dexIn?.source?.name ?? dexOut.source.name, field: "total_reserve_in_usd", value: d.totalReserveUsd, inputs: { orderUsd: valueIn } };
+      if (share > policy.liquidityShareBlockPct) add("block", "liquidity_share", text, ev);
+      else if (share > policy.liquidityShareWarnPct) add("warn", "liquidity_share", text, ev);
     }
   }
 
@@ -249,14 +330,20 @@ export async function checkSwap(request, sources, now = () => Date.now()) {
     add("warn", "mint_unreadable", `Couldn't read ${output.symbol}'s mint account on Solana (${mintOutR.error}).`,
       { source: "Solana RPC getAccountInfo", field: "error", value: mintOutR.error });
   }
-  if (!refIn.data) {
+  if (!refIn.data && dexIn?.data) {
+    const why = refIn.error ? `Couldn't get CoinGecko's coin price for ${input.symbol} (${refIn.error}), so its price comes from`
+      : `${input.symbol} isn't listed as a coin on CoinGecko, so its price comes from`;
+    add("info", "onchain_reference", `${why} CoinGecko's onchain DEX data: ${usd(dexIn.data.usd)}.`,
+      { source: dexIn.source.name, field: "token_prices", value: dexIn.data.usd });
+  } else if (!refIn.data) {
+    const dexNote = dexR.error ? ` CoinGecko's onchain DEX price couldn't be fetched either (${dexR.error}).` : "";
     add(policy.requireReferencePrice ? "block" : "warn", refIn.error ? "reference_unavailable" : "no_reference_price",
-      refIn.error
+      (refIn.error
         ? `Couldn't get CoinGecko's price for ${input.symbol} (${refIn.error}), so the quote can't be checked against the market right now.`
-        : `CoinGecko has no price for ${input.symbol}, so the quote can't be checked against the market.`,
+        : `CoinGecko has no price for ${input.symbol}, so the quote can't be checked against the market.`) + dexNote,
       { source: refIn.source.name, field: "usd", value: null });
   }
-  reasons.push(...tokenReasons(output, mintOutR.ok, refOut, policy));
+  reasons.push(...tokenReasons(output, mintOutR.ok, refOut, policy, { onchain: dexOut, info: infoR.ok ?? null, onchainError: dexR.error ?? null }));
   if (input.note) add("info", "ambiguous_symbol", input.note, { source: input.source.name, field: "symbol", value: request.input });
   if (output.note) add("info", "ambiguous_symbol", output.note, { source: output.source.name, field: "symbol", value: request.output });
 
@@ -283,9 +370,13 @@ export async function tokenReport(query, sources, policyOverrides = {}) {
   const policy = { ...DEFAULT_POLICY, ...policyOverrides };
   const token = await resolveToken(query, sources);
   const settle = (p) => p.then((v) => ({ ok: v }), (error) => ({ error: String(error?.message ?? error) }));
-  const [refR, mintR] = await Promise.all([settle(sources.coingeckoPrice(token.mint)), settle(sources.mintAccount(token.mint))]);
+  const optional = (name, ...args) => (typeof sources[name] === "function" ? settle(sources[name](...args)) : Promise.resolve({ skipped: true }));
+  const [refR, mintR, dexR, infoR] = await Promise.all([settle(sources.coingeckoPrice(token.mint)), settle(sources.mintAccount(token.mint)),
+    optional("onchainPrices", [token.mint]), optional("tokenInfo", token.mint)]);
   const reference = refR.ok ?? { data: null, source: { name: "CoinGecko simple/token_price" }, error: refR.error };
-  const reasons = tokenReasons(token, mintR.ok, reference, policy);
+  const dex = dexR.ok ? { data: dexR.ok.data?.[token.mint] ?? null, source: dexR.ok.source } : null;
+  const info = infoR.ok ?? null;
+  const reasons = tokenReasons(token, mintR.ok, reference, policy, { onchain: dex, info });
   if (mintR.error) {
     reasons.push({ severity: "warn", code: "mint_unreadable", message: `Couldn't read the mint account (${mintR.error}).`,
       evidence: { source: "Solana RPC getAccountInfo", field: "error", value: mintR.error } });
@@ -298,10 +389,17 @@ export async function tokenReport(query, sources, policyOverrides = {}) {
       liquidityUsd: token.liquidityUsd, tokenProgram: mintR.ok?.data?.program ?? token.tokenProgram },
     market: reference.data ? { usd: reference.data.usd, marketCapUsd: reference.data.usd_market_cap ?? null,
       volume24hUsd: reference.data.usd_24h_vol ?? null, updatedAt: reference.data.last_updated_at ?? null } : null,
+    dex: dex?.data ? { usd: dex.data.usd, totalReserveUsd: dex.data.totalReserveUsd, volume24hUsd: dex.data.volume24hUsd,
+      marketCapUsd: dex.data.marketCapUsd } : null,
+    holders: info?.data?.holders ? { count: info.data.holders.count ?? null,
+      top10Pct: Number(info.data.holders.distribution_percentage?.top_10) || null, updatedAt: info.data.holders.last_updated ?? null } : null,
+    security: info?.data ? { honeypot: info.data.is_honeypot ?? null, gtScore: info.data.gt_score ?? null, gtVerified: info.data.gt_verified ?? null,
+      developerHoldingPct: info.data.developer_holding_percentage == null ? null : Number(info.data.developer_holding_percentage),
+      coingeckoCoinId: info.data.coingecko_coin_id ?? null } : null,
     onchain: mintR.ok ? { mintAuthority: mintR.ok.data.mintAuthority ?? null, freezeAuthority: mintR.ok.data.freezeAuthority ?? null,
       supply: mintR.ok.data.supply ?? null, extensions: (mintR.ok.data.extensions ?? []).map((e) => e.extension) } : null,
     reasons,
-    sources: [token.source, reference.source, mintR.ok?.source].filter(Boolean),
+    sources: [token.source, reference.source, mintR.ok?.source, dex?.source, info?.source].filter(Boolean),
     attribution: "Price data provided by CoinGecko (https://www.coingecko.com). Token records by Jupiter. On-chain data from Solana.",
   };
 }

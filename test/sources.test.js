@@ -57,6 +57,26 @@ test("repeat lookups within a minute are served from the cache", async () => {
   assert.equal(calls.length, 2);
 });
 
+test("onchain data comes from CoinGecko's /onchain API with a key, and from GeckoTerminal without one, in one request", async () => {
+  const B = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+  const body = { data: { attributes: { token_prices: { [MINT]: "57.1", [B]: "0.0000018" }, total_reserve_in_usd: { [MINT]: "9e8", [B]: "1252307.87" },
+    h24_volume_usd: { [B]: "316378.0" }, market_cap_usd: { [B]: null } } } };
+  const keyless = fakeFetch({ status: 200, body });
+  const { data, source } = await makeSources({ fetchImpl: keyless.fetchImpl }).onchainPrices([MINT, B]);
+  assert.equal(keyless.calls.length, 1);
+  assert.match(keyless.calls[0].url, new RegExp(`^https://api\\.geckoterminal\\.com/api/v2/simple/networks/solana/token_price/${MINT},${B}\\?`));
+  assert.match(keyless.calls[0].url, /include_total_reserve_in_usd=true/);
+  assert.deepEqual(data[B], { usd: 0.0000018, totalReserveUsd: 1252307.87, volume24hUsd: 316378, marketCapUsd: null });
+  assert.match(source.name, /CoinGecko onchain/);
+  const keyed = fakeFetch({ status: 200, body });
+  await makeSources({ fetchImpl: keyed.fetchImpl, coingeckoApiKey: "secret-key" }).onchainPrices([B]);
+  assert.match(keyed.calls[0].url, /^https:\/\/api\.coingecko\.com\/api\/v3\/onchain\/simple\/networks\/solana\/token_price\//);
+  assert.equal(keyed.calls[0].init.headers["x-cg-demo-api-key"], "secret-key");
+  assert.ok(!keyed.calls[0].url.includes("secret-key"));
+  const missing = makeSources({ fetchImpl: fakeFetch({ status: 404, body: { errors: [{ status: "404", title: "Not Found" }] } }).fetchImpl });
+  assert.equal((await missing.tokenInfo(B)).data, null);
+});
+
 test("a mint account must parse as a token mint", async () => {
   const notMint = makeSources({ fetchImpl: fakeFetch({ status: 200, body: { result: { value: { owner: "x", data: { parsed: { type: "account" } } } } } }).fetchImpl });
   await assert.rejects(notMint.mintAccount(MINT), /not a token mint/);

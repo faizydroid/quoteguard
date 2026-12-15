@@ -67,11 +67,11 @@ def slide(name: str, body: str, foot: str = "QuoteGuard · github.com/faizydroid
 
 
 for name, title in (("allow", "quoteguard check SOL USDC 1"), ("block", "quoteguard check SOL BONK 5000"),
-                    ("token", "quoteguard token PYUSD"), ("slippage", "quoteguard check SOL BONK 0.5 --slippage 1000")):
+                    ("token", "quoteguard token PYUSD"), ("longtail", "quoteguard check SOL WAGMI 5 (long-tail token)")):
     terminal(name, (HERE / f"{name}.txt").read_text(encoding="utf-8"), title, size=17)
 
 agent = (HERE / "agent-demo.txt").read_text(encoding="utf-8").strip().splitlines()
-terminal("agent-demo", "$ node examples/agent-demo.js\n" + "\n".join(agent), "demo agent ↔ QuoteGuard over MCP (live data)", size=15)
+terminal("agent-demo", "$ node examples/agent-demo.js\n" + "\n".join(agent), "demo agent ↔ QuoteGuard over MCP (live data)", size=14)
 split = next(i for i, l in enumerate(agent) if l.startswith("3."))
 terminal("agent-1", "$ node examples/agent-demo.js\n" + "\n".join(agent[:split]), "demo agent ↔ QuoteGuard over MCP (live data)", size=19)
 terminal("agent-2", "\n".join(agent[split:]), "demo agent ↔ QuoteGuard over MCP (live data)", size=19)

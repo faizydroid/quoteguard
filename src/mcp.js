@@ -15,6 +15,10 @@ const policySchema = z.object({
   maxReferenceAgeSec: z.number().int().min(0).optional(),
   minLiquidityUsd: z.number().min(0).optional(),
   requireReferencePrice: z.boolean().optional(),
+  liquidityShareWarnPct: z.number().min(0).max(100).optional(),
+  liquidityShareBlockPct: z.number().min(0).max(100).optional(),
+  maxTop10HolderPct: z.number().min(0).max(100).optional(),
+  maxDeveloperHoldingPct: z.number().min(0).max(100).optional(),
 }).optional().describe(`Overrides for the default policy: ${JSON.stringify(DEFAULT_POLICY)}`);
 
 function textResult(result) {
@@ -38,9 +42,11 @@ export function createServer(env = process.env, sourcesOverride = undefined) {
 
   server.registerTool("check_swap", {
     title: "Check a Solana swap before signing",
-    description: "Gets a Jupiter quote for the swap, values both sides at CoinGecko's market price, reads the output " +
-      "token's mint on Solana (freeze and mint authority, Token-2022 transfer fees, permanent delegate, hooks) and returns " +
-      "allow, warn or block with the evidence for every reason. Call it before executing any swap; do not execute on block.",
+    description: "Gets a Jupiter quote for the swap, values both sides at CoinGecko's market price (or CoinGecko's onchain DEX " +
+      "price for long-tail tokens), sizes the order against the token's total DEX liquidity and checks holder concentration " +
+      "and honeypot flags from CoinGecko's onchain data, reads the output token's mint on Solana (freeze and mint authority, " +
+      "Token-2022 transfer fees, permanent delegate, hooks) and returns allow, warn or block with the evidence for every reason. " +
+      "Call it before executing any swap; do not execute on block.",
     inputSchema: {
       input: z.string().describe("Token you sell: mint address, or SOL, USDC, USDT, or a verified symbol"),
       output: z.string().describe("Token you buy: mint address or symbol"),
@@ -59,8 +65,9 @@ export function createServer(env = process.env, sourcesOverride = undefined) {
 
   server.registerTool("token_report", {
     title: "Token safety and market report",
-    description: "CoinGecko price, market cap and 24h volume plus the token's on-chain mint settings on Solana and its " +
-      "Jupiter listing, with allow, warn or block.",
+    description: "CoinGecko price, market cap and 24h volume, CoinGecko onchain DEX liquidity, holder count and concentration, " +
+      "honeypot flag and GeckoTerminal score, plus the token's on-chain mint settings on Solana and its Jupiter listing, " +
+      "with allow, warn or block.",
     inputSchema: { token: z.string().describe("Mint address or symbol"), policy: policySchema },
     annotations: { readOnlyHint: true, openWorldHint: true },
   }, async ({ token, policy }) => {

@@ -1,8 +1,0 @@
-$ quoteguard check SOL BONK 0.5 --slippage 1000
-WARN: 0.5 SOL -> 15,374,400 Bonk. With 1000 bps slippage you could receive as little as 13,836,960 Bonk, 9.73% below market value.
-  WARN   With 1000 bps slippage you could receive as little as 13,836,960 Bonk, 9.73% below market value.
-  WARN   Slippage tolerance of 1000 bps is above the 300 bps limit.
-  info   You'd receive $28.60 of Bonk for $28.51 of SOL at CoinGecko prices: within 1.00% of market value (gap -0.30%).
-  info   "BONK" matches 4 tokens; using DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263, the verified one with the most liquidity. Pass the mint to be exact.
-  route: Meteora DLMM Pro -> Meteora DLMM Pro -> Scorch; price impact 0.157%; value gap -0.303%
-  Price data provided by CoinGecko (https://www.coingecko.com). Routes by Jupiter. On-chain data from Solana.

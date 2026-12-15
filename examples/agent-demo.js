@@ -7,13 +7,14 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { fileURLToPath } from "node:url";
 
 const PYUSD = "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo";
+const WAGMI = "DHoLTtC6dYryFKSnaLu81c2yUAdVmtdSUUYMRYFpump";  // a long-tail memecoin, launched 14 Dec 2026, not listed on CoinGecko as a coin
 
 // What the agent has decided it wants to do. In a real agent these come from its strategy or an LLM.
 const intents = [
   { why: "rebalance: move 1 SOL into USDC", input: "SOL", output: "USDC", amount: "1" },
   { why: "momentum: buy BONK with 5,000 SOL in one order", input: "SOL", output: "BONK", amount: "5000" },
   { why: "park 25 USDC in PYUSD", input: "USDC", output: PYUSD, amount: "25" },
-  { why: "small BONK buy, but with a loose 10% slippage setting", input: "SOL", output: "BONK", amount: "0.5", slippageBps: 1000 },
+  { why: "trend-follow: put 5 SOL into WAGMI, a memecoin launched yesterday", input: "SOL", output: WAGMI, amount: "5" },
 ];
 
 const action = {
@@ -41,13 +42,13 @@ for (const [i, intent] of intents.entries()) {
   }
   const r = result.structuredContent;
   console.log(`   QuoteGuard: ${r.verdict.toUpperCase()}`);
-  for (const reason of r.reasons.filter((x) => x.severity !== "info").slice(0, 3)) {
+  for (const reason of r.reasons.filter((x) => x.severity !== "info").slice(0, 4)) {
     console.log(`     - ${reason.message}`);
   }
   const gap = r.reasons.find((x) => x.code === "value_gap" && x.severity === "info");
   if (gap) console.log(`     - ${gap.message}`);
   console.log(`   Agent action: ${action[r.verdict]}\n`);
-  await new Promise((resolve) => setTimeout(resolve, 1500)); // stay well inside the free CoinGecko rate limit
+  await new Promise((resolve) => setTimeout(resolve, 10000)); // stay inside the keyless CoinGecko rate limits
 }
 console.log("Price data provided by CoinGecko (https://www.coingecko.com). Routes by Jupiter. On-chain data from Solana.");
 await client.close();
