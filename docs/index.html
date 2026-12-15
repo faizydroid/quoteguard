@@ -3,13 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://lite-api.jup.ag https://api.coingecko.com https://api.geckoterminal.com https://solana-rpc.publicnode.com; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <title>QuoteGuard: check a Solana swap before an AI agent signs it</title>
-  <meta name="description" content="QuoteGuard compares a Jupiter quote with CoinGecko's market price and reads the token's mint on Solana, then returns allow, warn or block with evidence.">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <meta name="description" content="QuoteGuard checks a Jupiter quote against CoinGecko's market and onchain DEX data and reads the token's mint on Solana, then returns allow, warn or block with evidence.">
   <style>
     body { margin: 0 auto; max-width: 960px; padding: 32px 20px 48px; background: #0d1117; color: #e6edf3;
            font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
     h1 { font-size: 36px; margin: 0 0 4px; }
+    h2 { margin-top: 36px; }
     .lede { color: #c9d1d9; margin: 0 0 24px; }
     video { width: 100%; border: 1px solid #30363d; border-radius: 10px; background: #010409; }
     a { color: #79c0ff; }
@@ -17,22 +19,77 @@
     pre { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
     .muted { color: #8b949e; font-size: 14px; }
     ul { padding-left: 22px; }
+
+    .live { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 18px 20px 20px; }
+    .live h2 { margin: 0 0 4px; }
+    .presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 14px 0; }
+    .presets button { text-align: left; background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 9px;
+                      padding: 9px 12px; font: inherit; cursor: pointer; }
+    .presets button:hover:not(:disabled) { border-color: #58a6ff; }
+    .presets button b { display: block; }
+    .presets button span { color: #8b949e; font-size: 14px; }
+    form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    form label { display: flex; gap: 6px; align-items: center; color: #8b949e; font-size: 15px; }
+    input { background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 7px; padding: 7px 9px;
+            font: 15px Consolas, ui-monospace, monospace; }
+    #qg-amount { width: 90px; } #qg-in, #qg-out { width: 170px; } #qg-slip { width: 56px; }
+    form button { background: #238636; color: #fff; border: 0; border-radius: 7px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: progress; }
+    .qg-status { margin: 12px 0 0; color: #8b949e; }
+    .qg-status.error { color: #ff7b72; }
+    .qg-result { margin-top: 16px; }
+    .qg-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .qg-badge { font-weight: 800; letter-spacing: 1.5px; border-radius: 8px; padding: 3px 12px; color: #0d1117; }
+    .qg-badge.allow, .qg-sev.info { background: #3fb950; } .qg-badge.warn, .qg-sev.warn { background: #d29922; }
+    .qg-badge.block, .qg-sev.block { background: #f85149; }
+    .qg-sev.info { background: #30363d; color: #c9d1d9; }
+    .qg-trade { font: 18px Consolas, ui-monospace, monospace; }
+    .qg-action { margin: 8px 0 12px; font-weight: 600; }
+    .qg-action.allow { color: #3fb950; } .qg-action.warn { color: #d29922; } .qg-action.block { color: #ff7b72; }
+    .qg-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 16px; margin: 0 0 12px; }
+    .qg-metrics dt { color: #8b949e; font-size: 13px; } .qg-metrics dd { margin: 0; font: 16px Consolas, ui-monospace, monospace; }
+    .qg-reasons { list-style: none; padding: 0; margin: 0 0 12px; }
+    .qg-reasons li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid #21262d; }
+    .qg-sev { flex: none; font-size: 12px; font-weight: 800; letter-spacing: 1px; border-radius: 5px; padding: 2px 7px; color: #0d1117; margin-top: 3px; }
+    .qg-ev { color: #8b949e; font: 13px Consolas, ui-monospace, monospace; overflow-wrap: anywhere; }
+    details pre { max-height: 360px; font-size: 13px; }
   </style>
+  <script type="module" src="app.js"></script>
 </head>
 <body>
   <h1>QuoteGuard</h1>
-  <p class="lede">The check an AI agent runs before it signs a Solana swap. It compares the Jupiter quote with CoinGecko's
-    market price and reads the output token's mint on Solana, then answers <b>allow</b>, <b>warn</b> or <b>block</b>,
+  <p class="lede">The check an AI agent runs before it signs a Solana swap. It values the Jupiter quote at CoinGecko's
+    market price, measures the order against the token's DEX liquidity and holder concentration from CoinGecko's
+    onchain data, and reads the token's mint on Solana. Then it answers <b>allow</b>, <b>warn</b> or <b>block</b>,
     with the evidence for every reason.</p>
 
+  <section class="live" id="qg-live" hidden>
+    <h2>Check a swap now</h2>
+    <p class="muted">Runs QuoteGuard's own code in your browser against live Jupiter, CoinGecko and Solana mainnet data.
+      There's no wallet to connect and nothing is signed. Pick a case, or enter a symbol or mint address.
+      Without an API key, CoinGecko allows each visitor about 5 calls a minute: enough for the four cases.</p>
+    <div class="presets" id="qg-presets"></div>
+    <form id="qg-form" autocomplete="off">
+      <label>Pay <input id="qg-amount" value="5000" inputmode="decimal" required aria-label="Amount to pay"></label>
+      <input id="qg-in" value="SOL" required aria-label="Token you pay: symbol or mint" spellcheck="false">
+      <label>for <input id="qg-out" value="BONK" required aria-label="Token you receive: symbol or mint" spellcheck="false"></label>
+      <label>slippage <input id="qg-slip" value="50" inputmode="numeric" aria-label="Slippage in basis points"> bps</label>
+      <button type="submit" id="qg-go">Check swap</button>
+    </form>
+    <p class="qg-status" id="qg-status" role="status" aria-live="polite"></p>
+    <div class="qg-result" id="qg-result" hidden></div>
+  </section>
+  <noscript><p>The live checker needs JavaScript. The CLI below does the same check.</p></noscript>
+
+  <h2>Demo video</h2>
   <video controls preload="metadata" poster="img/video-poster.jpg">
     <source src="demo.mp4" type="video/mp4">
     Your browser can't play this video. <a href="demo.mp4">Download it</a>.
   </video>
-  <p class="muted">Narrated demo, 2 minutes 54 seconds, with captions. Live data from Jupiter, CoinGecko and Solana mainnet, recorded 14 and 15 Dec 2026. Nothing is signed.
+  <p class="muted">Narrated demo, 2 minutes 56 seconds, with captions. Live data from Jupiter, CoinGecko and Solana mainnet, recorded 15 Dec 2026. Nothing is signed.
     <a href="https://github.com/faizydroid/quoteguard/tree/main/docs/video">How the video is made</a>.</p>
 
-  <h2>Try it</h2>
+  <h2>Use it in an agent</h2>
   <pre>git clone https://github.com/faizydroid/quoteguard.git
 cd quoteguard &amp;&amp; npm install
 node bin/quoteguard.js check SOL USDC 1
@@ -41,13 +98,15 @@ node examples/agent-demo.js</pre>
 
   <h2>What it checks</h2>
   <ul>
-    <li><b>Value gap:</b> both sides of the quote valued at CoinGecko USD prices, including the worst case after slippage.</li>
+    <li><b>Value gap:</b> both sides of the quote valued at CoinGecko's USD price by mint, including the worst case after slippage. A stale, missing or unreachable price becomes a named warning.</li>
+    <li><b>Long-tail tokens:</b> when CoinGecko doesn't list a token as a coin, its onchain DEX price is the reference.</li>
+    <li><b>Order size against market depth:</b> the order as a share of all the token's DEX liquidity that CoinGecko's onchain data tracks, and a minimum-liquidity floor.</li>
+    <li><b>Holders:</b> top-10 wallet concentration, the creator's remaining share, and CoinGecko's honeypot flag.</li>
     <li><b>Price impact and slippage</b> from the Jupiter route.</li>
     <li><b>The token you receive</b>, read from its mint on Solana: freeze and mint authority, and the Token-2022 permanent delegate, transfer fee, transfer hook, non-transferable and frozen-by-default settings.</li>
-    <li><b>Listing:</b> Jupiter verification and liquidity, and CoinGecko coverage. A missing or stale reference price becomes a named warning.</li>
   </ul>
   <p>Source, tests and full documentation: <a href="https://github.com/faizydroid/quoteguard">github.com/faizydroid/quoteguard</a></p>
   <p class="muted">Price data provided by <a href="https://www.coingecko.com">CoinGecko</a>. Routes by <a href="https://jup.ag">Jupiter</a>.
-    Not affiliated with or endorsed by CoinGecko or Jupiter.</p>
+    Mint data through <a href="https://publicnode.com">PublicNode</a>'s Solana RPC. Not affiliated with or endorsed by CoinGecko or Jupiter.</p>
 </body>
 </html>

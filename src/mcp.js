@@ -19,6 +19,7 @@ const policySchema = z.object({
   liquidityShareBlockPct: z.number().min(0).max(100).optional(),
   maxTop10HolderPct: z.number().min(0).max(100).optional(),
   maxDeveloperHoldingPct: z.number().min(0).max(100).optional(),
+  tokenInfoForEstablished: z.boolean().optional(),
 }).optional().describe(`Overrides for the default policy: ${JSON.stringify(DEFAULT_POLICY)}`);
 
 function textResult(result) {

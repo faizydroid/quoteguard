@@ -168,6 +168,20 @@ test("when the mint can't be read, CoinGecko's onchain authority data fills in",
   assert.match(result.reasons.find((r) => r.code === "mint_authority").evidence.source, /CoinGecko onchain token info/);
 });
 
+test("tokenInfoForEstablished: false skips CoinGecko's token info only for established tokens", async () => {
+  const lean = { input: "SOL", output: "RISK", amount: "1", policy: { tokenInfoForEstablished: false } };
+  const infoCalls = (s) => s.calls.filter(([name]) => name === "tokenInfo").length;
+  const established = fakeSources({ info: { [RISKY]: { is_honeypot: "yes" } } });
+  const skipped = await checkSwap(lean, established, now);
+  assert.equal(infoCalls(established), 0, "verified on Jupiter and priced by CoinGecko: no token-info call");
+  assert.ok(!codes(skipped).includes("block:honeypot"));
+  const unverified = fakeSources({ tokens: UNVERIFIED, info: { [RISKY]: { is_honeypot: "yes" } } });
+  assert.ok(codes(await checkSwap(lean, unverified, now)).includes("block:honeypot"));
+  assert.equal(infoCalls(unverified), 1);
+  const unlisted = fakeSources({ prices: { [RISKY]: undefined }, outAmount: () => "28000000", info: { [RISKY]: { is_honeypot: "yes" } } });
+  assert.ok(codes(await checkSwap(lean, unlisted, now)).includes("block:honeypot"), "no CoinGecko coin price: still fetched");
+  assert.equal(infoCalls(unlisted), 1);
+});
 test("token reports add CoinGecko's DEX liquidity, holders and security flags", async () => {
   const report = await tokenReport("RISK", fakeSources({ onchain: { [RISKY]: { usd: 2, totalReserveUsd: 18000, volume24hUsd: 9000 } },
     info: { [RISKY]: { holders: { count: 40, distribution_percentage: { top_10: "91" } }, is_honeypot: "no", gt_score: 31.2 } } }));

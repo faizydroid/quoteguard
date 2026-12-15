@@ -24,6 +24,9 @@ export const DEFAULT_POLICY = Object.freeze({
   liquidityShareBlockPct: 10, // ... block
   maxTop10HolderPct: 50,     // the 10 largest wallets hold more than this of a token that isn't established: warn
   maxDeveloperHoldingPct: 10, // the wallet that created the token still holds more than this: warn
+  // Fetch CoinGecko's onchain token info (holders, honeypot flag) even for tokens verified on Jupiter and listed on
+  // CoinGecko. The live web checker turns this off to stay within the keyless rate limit of about 5 calls a minute.
+  tokenInfoForEstablished: true,
 });
 
 const SEVERITY = { info: 0, warn: 1, block: 2 };
@@ -219,13 +222,20 @@ export async function checkSwap(request, sources, now = () => Date.now()) {
 
   const settle = (p) => p.then((v) => ({ ok: v }), (error) => ({ error: String(error?.message ?? error) }));
   const optional = (name, ...args) => (typeof sources[name] === "function" ? settle(sources[name](...args)) : Promise.resolve({ skipped: true }));
+  const refOutP = settle(sources.coingeckoPrice(output.mint));
+  // Token info is skipped for the well-known mints, and, when the policy says so, for an established output token
+  // (verified on Jupiter and priced as a coin by CoinGecko), whose holder findings would only be informational.
+  const infoP = Object.values(KNOWN_MINTS).includes(output.mint) ? Promise.resolve({ skipped: true })
+    : !policy.tokenInfoForEstablished && output.verified
+      ? refOutP.then((r) => (r.ok?.data ? { skipped: true } : optional("tokenInfo", output.mint)))
+      : optional("tokenInfo", output.mint);
   const [quoteR, refInR, refOutR, mintOutR, dexR, infoR] = await Promise.all([
     settle(sources.quote(input.mint, output.mint, amountRaw, slippageBps)),
     settle(sources.coingeckoPrice(input.mint)),
-    settle(sources.coingeckoPrice(output.mint)),
+    refOutP,
     settle(sources.mintAccount(output.mint)),
     optional("onchainPrices", [input.mint, output.mint]),
-    Object.values(KNOWN_MINTS).includes(output.mint) ? Promise.resolve({ skipped: true }) : optional("tokenInfo", output.mint),
+    infoP,
   ]);
   if (quoteR.error) throw new Error(`no route: ${quoteR.error}`);
 

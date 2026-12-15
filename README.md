@@ -53,7 +53,7 @@ WAGMI isn't listed as a coin on CoinGecko, so trade 4 is priced, sized and scree
 
 ![Agent demo](docs/img/agent-demo.png)
 
-Demo video (2:54, narrated, with captions): https://faizydroid.github.io/quoteguard/. It is rendered from code in [`docs/video`](docs/video).
+Demo video (2:56, narrated, with captions) and the live checker: https://faizydroid.github.io/quoteguard/. The video is rendered from code in [`docs/video`](docs/video).
 
 ## Setup
 
@@ -68,7 +68,7 @@ node bin/quoteguard.js check SOL BONK 5000 --json
 node bin/quoteguard.js token 2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo
 node bin/quoteguard.js check SOL DHoLTtC6dYryFKSnaLu81c2yUAdVmtdSUUYMRYFpump 5   # a long-tail memecoin
 node examples/agent-demo.js                    # the agent run above
-npm test                                       # 24 offline tests
+npm test                                       # 27 offline tests
 ```
 
 No API key is needed: it uses CoinGecko's public endpoints, and GeckoTerminal's public API for CoinGecko's onchain data. A free CoinGecko Demo key raises the rate limits and switches the onchain data to the CoinGecko API's `/onchain` endpoints; the keyless limits are low, so the four-trade demo pauses between checks. Your own Solana RPC gives faster mint reads. Copy `.env.example` and set:
@@ -117,6 +117,7 @@ Agents can tighten or loosen any limit per call with `policy`:
 | `liquidityShareWarnPct` / `liquidityShareBlockPct` | 2 / 10 (the order's share of the token's total DEX liquidity) |
 | `maxTop10HolderPct` | 50 (warn above it for tokens that aren't established) |
 | `maxDeveloperHoldingPct` | 10 |
+| `tokenInfoForEstablished` | true (false skips the token-info call for tokens verified on Jupiter and listed on CoinGecko, to save rate limit) |
 | `requireReferencePrice` | false (set true to block tokens CoinGecko doesn't price) |
 
 ## How the CoinGecko API is used
@@ -169,12 +170,12 @@ Every result carries the URL each number came from and the attribution line "Pri
 - **Read-only.** QuoteGuard never asks for a key and never builds, signs or sends a transaction. An agent keeps its own signer and uses the verdict to decide.
 - **Grounded answers.** Every reason states its numbers and carries `evidence` (source, field, value). `sources` lists every URL used, with no keys in them.
 - **Fails toward caution.** Missing, stale or unreachable data never produces a silent allow. It produces a named warning.
-- **Tests:** 24 offline tests run against recorded-shape fixtures:
+- **Tests:** 27 offline tests run against recorded-shape fixtures:
   - every rule, including the onchain price, liquidity-share, holder, developer and honeypot checks;
   - amount conversion;
   - the rate-limit retry;
   - the API key staying out of URLs, and the switch between CoinGecko's `/onchain` API and GeckoTerminal;
-  - the MCP tools through an in-memory client.
+  - the MCP tools through an in-memory client;
 
 ## Limitations
 

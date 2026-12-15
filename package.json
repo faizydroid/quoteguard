@@ -8,7 +8,8 @@
                     },
     "scripts":  {
                     "test":  "node --test test/*.test.js",
-                    "mcp":  "node bin/quoteguard.js mcp"
+                    "mcp":  "node bin/quoteguard.js mcp",
+                    "build:web":  "node scripts/build-web.mjs"
                 },
     "keywords":  [
                      "solana",
